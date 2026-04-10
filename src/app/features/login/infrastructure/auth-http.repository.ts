@@ -10,7 +10,6 @@ export class AuthHttpRepository implements IAuthRepository {
   private readonly baseUrl = 'http://localhost:3000';
 
   async login(credentials: Credentials): Promise<User> {
-    // TODO: query /users?name=&password= and validate match
     const users = await firstValueFrom(
       this.http.get<User[]>(`${this.baseUrl}/users`, {
         params: { name: credentials.name, password: credentials.password },

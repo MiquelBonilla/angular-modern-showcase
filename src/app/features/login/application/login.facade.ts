@@ -14,7 +14,6 @@ export class LoginFacade {
   readonly error = signal<string | null>(null);
 
   async login(credentials: Credentials): Promise<void> {
-    // TODO: implement login flow
     this.isLoading.set(true);
     this.error.set(null);
 
