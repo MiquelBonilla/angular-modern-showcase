@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mv routine:*)",
+      "Bash(mv routine-form:*)",
+      "mcp__stitch__list_screens",
+      "WebFetch(domain:contribution.usercontent.google.com)",
+      "Bash(curl -s \"https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2U1NTFlY2RmODZmZTRkOGM5NTQzN2Y1MTFhZDZiMDljEgsSBxCJrr-42AIYAZIBJAoKcHJvamVjdF9pZBIWQhQxMDg4Nzk3ODg2OTM1ODY2MTUzNA&filename=&opi=89354086\")",
+      "Bash(curl -s \"https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2QyOWJmZTUyODYyZDQwMzY5ZWViNjI0YzRhYTQ1ODIxEgsSBxCJrr-42AIYAZIBJAoKcHJvamVjdF9pZBIWQhQxMDg4Nzk3ODg2OTM1ODY2MTUzNA&filename=&opi=89354086\")",
+      "Bash(curl:*)",
+      "mcp__ide__getDiagnostics",
+      "Bash(npx ng:*)",
+      "WebFetch(domain:lh3.googleusercontent.com)",
+      "Bash(ng build:*)",
+      "mcp__stitch__list_projects",
+      "mcp__stitch__get_screen",
+      "Bash(npm start:*)",
+      "WebFetch(domain:localhost)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('name:', d.get\\('name'\\)\\); print\\('version:', d.get\\('version'\\)\\); print\\('scripts:', list\\(d.get\\('scripts',{}\\).keys\\(\\)\\)\\); print\\('dependencies:', list\\(d.get\\('dependencies',{}\\).keys\\(\\)\\)[:15]\\); print\\('devDependencies:', list\\(d.get\\('devDependencies',{}\\).keys\\(\\)\\)[:10]\\)\")",
+      "Bash(npm run:*)",
+      "Bash(curl -s http://localhost:4200/login)"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+import { InjectionToken } from '@angular/core';
+import type { Comment, Post } from './post.model';
+
+export interface IPostRepository {
+  getAll(): Promise<Post[]>;
+  getById(id: number): Promise<Post>;
+  create(post: Omit<Post, 'id'>): Promise<Post>;
+  update(id: number, post: Partial<Post>): Promise<Post>;
+  delete(id: number): Promise<void>;
+  getComments(postId: number): Promise<Comment[]>;
+  createComment(comment: Omit<Comment, 'id'>): Promise<Comment>;
+  deleteComment(commentId: number): Promise<void>;
+}
+
+export const POST_REPOSITORY = new InjectionToken<IPostRepository>('POST_REPOSITORY');
