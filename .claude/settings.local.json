@@ -18,7 +18,12 @@
       "WebFetch(domain:localhost)",
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('name:', d.get\\('name'\\)\\); print\\('version:', d.get\\('version'\\)\\); print\\('scripts:', list\\(d.get\\('scripts',{}\\).keys\\(\\)\\)\\); print\\('dependencies:', list\\(d.get\\('dependencies',{}\\).keys\\(\\)\\)[:15]\\); print\\('devDependencies:', list\\(d.get\\('devDependencies',{}\\).keys\\(\\)\\)[:10]\\)\")",
       "Bash(npm run:*)",
-      "Bash(curl -s http://localhost:4200/login)"
+      "Bash(curl -s http://localhost:4200/login)",
+      "Bash(git checkout:*)",
+      "Bash(node:*)",
+      "WebFetch(domain:github.com)",
+      "Bash(npx json-server:*)",
+      "Bash(npm install:*)"
     ]
   }
 }
