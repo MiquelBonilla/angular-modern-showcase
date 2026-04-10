@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:angular-modern-showcase": "node dist/angular-modern-showcase/server/server.mjs"
+    "serve:ssr:angular-modern-showcase": "node dist/angular-modern-showcase/server/server.mjs",
+    "mock:api": "json-server mock-api/db.json --port 3000"
   },
   "prettier": {
     "printWidth": 100,
@@ -44,6 +45,7 @@
     "@types/express": "^5.0.1",
     "@types/node": "^20.17.19",
     "jsdom": "^27.1.0",
+    "json-server": "^1.0.0-beta.15",
     "postcss": "^8.5.3",
     "tailwindcss": "^4.1.12",
     "typescript": "~5.9.2",
