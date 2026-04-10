@@ -23,7 +23,8 @@
       "Bash(node:*)",
       "WebFetch(domain:github.com)",
       "Bash(npx json-server:*)",
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "Bash(git commit:*)"
     ]
   }
 }
