@@ -1,0 +1,11 @@
+@reference "tailwindcss";
+
+.post-card {
+  @apply flex cursor-pointer flex-col gap-3 rounded-xl bg-white p-5 shadow-sm
+    transition-shadow hover:shadow-md;
+}
+
+.post-card-avatar-fallback {
+  @apply flex size-7 items-center justify-center rounded-full bg-indigo-100
+    text-xs font-bold text-indigo-700;
+}

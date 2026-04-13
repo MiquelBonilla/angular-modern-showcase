@@ -1,0 +1,72 @@
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold text-gray-900">Lista de Posts</h1>
+
+  <!-- Filter row -->
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <!-- Selectors group -->
+    <div class="flex flex-wrap items-start gap-4">
+      <!-- Author dropdown -->
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Autores</label>
+        <select (change)="onAuthorChange($any($event.target).value)" class="filter-select">
+          <option value="">Todos</option>
+          @for (user of facade.users(); track user.id) {
+            <option [value]="user.id">{{ user.name }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Tag filter -->
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Tags</label>
+        <select
+          (change)="onTagChange($any($event.target).value)"
+          class="filter-select appearance-none bg-white"
+        >
+          <option value="">Todos</option>
+          @for (tag of facade.availableTags(); track tag) {
+            <option [value]="tag">{{ tag }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <!-- New post CTA -->
+    <a routerLink="/posts/new" class="new-post-btn">Nuevo Post</a>
+  </div>
+
+  <!-- Result count -->
+  @if (!facade.isLoading() && !facade.error()) {
+    <p class="text-sm text-gray-500">
+      Mostrando
+      <span class="font-medium text-gray-700">{{ facade.shownCount() }}</span>
+      de
+      <span class="font-medium text-gray-700">{{ facade.totalFiltered() }}</span>
+      resultados
+    </p>
+  }
+
+  <!-- States -->
+  @if (facade.isLoading()) {
+    <app-loading-spinner message="Cargando posts..." />
+  } @else if (facade.error()) {
+    <app-error-state [message]="facade.error()!" />
+  } @else if (facade.paginatedPosts().length === 0) {
+    <app-empty-state message="No hay posts que coincidan con tu búsqueda." />
+  } @else {
+    <!-- Card grid -->
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      @for (post of facade.paginatedPosts(); track post.id) {
+        <app-post-card [post]="post" (deleteRequested)="onDelete($event)" />
+      }
+    </div>
+
+    <!-- Paginator -->
+    @if (facade.totalPages() > 1) {
+      <app-paginator
+        [currentPage]="facade.currentPage()"
+        [totalPages]="facade.totalPages()"
+        (pageChange)="facade.setPage($event)"
+      />
+    }
+  }
+</div>
