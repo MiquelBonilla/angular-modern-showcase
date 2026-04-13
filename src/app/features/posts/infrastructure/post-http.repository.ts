@@ -1,13 +1,15 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../../environments/environment';
+import type { User } from '../../login/domain/login.model';
 import type { Comment, Post } from '../domain/post.model';
 import type { IPostRepository } from '../domain/post.repository';
 
 @Injectable()
 export class PostHttpRepository implements IPostRepository {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:3000';
+  private readonly baseUrl = environment.apiUrl;
 
   async getAll(): Promise<Post[]> {
     return firstValueFrom(this.http.get<Post[]>(`${this.baseUrl}/posts`));
@@ -41,5 +43,9 @@ export class PostHttpRepository implements IPostRepository {
 
   async deleteComment(commentId: number): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`${this.baseUrl}/comments/${commentId}`));
+  }
+
+  async getUsers(): Promise<User[]> {
+    return firstValueFrom(this.http.get<User[]>(`${this.baseUrl}/users`));
   }
 }
