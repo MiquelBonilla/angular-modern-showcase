@@ -1,0 +1,5 @@
+<div role="alert" class="flex flex-col items-center justify-center p-8 text-center">
+  <!-- TODO: implement error state with retry -->
+  <p>{{ message() }}</p>
+  <button (click)="retryClicked.emit()">Retry</button>
+</div>

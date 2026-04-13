@@ -1,0 +1,15 @@
+@reference "tailwindcss";
+.paginator-nav-btn {
+  @apply flex items-center justify-center rounded-lg p-2 text-gray-600 transition-colors
+    disabled:cursor-not-allowed disabled:opacity-40
+    enabled:hover:bg-indigo-50 enabled:hover:text-indigo-700;
+}
+
+.paginator-page-btn {
+  @apply min-w-9 rounded-lg px-2 py-2 text-sm font-medium text-gray-600
+    hover:bg-indigo-50 hover:text-indigo-700 transition-colors;
+}
+
+.paginator-page-btn-active {
+  @apply min-w-9 rounded-lg px-2 py-2 text-sm font-semibold bg-indigo-600 text-white;
+}

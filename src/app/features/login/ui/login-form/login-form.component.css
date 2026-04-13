@@ -1,0 +1,14 @@
+@reference "tailwindcss";
+
+.form-input {
+  @apply w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-sm text-gray-900
+    placeholder-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200
+    focus:outline-none;
+}
+
+.form-submit-btn {
+  @apply mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4
+    py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 focus:ring-2
+    focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed
+    disabled:opacity-60;
+}

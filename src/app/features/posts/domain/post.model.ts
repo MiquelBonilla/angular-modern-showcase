@@ -4,6 +4,15 @@ export interface Post {
   title: string;
   body: string;
   tags?: string[];
+  createdAt?: string;
+}
+
+export interface PostWithAuthor extends Post {
+  author: {
+    id: number;
+    name: string;
+    avatar?: string;
+  };
 }
 
 export interface Comment {

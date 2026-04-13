@@ -67,6 +67,9 @@ src/app/
 - **i18n** — runtime via Transloco (or ngx-translate); `es` and `en` required
 - **Repository DI pattern** — repositories injected via `InjectionToken<IRepo>`, never the class directly. Facades use `inject(REPO_TOKEN)` not `inject(RepoClass)`.
 - **Zoneless** — `provideExperimentalZonelessChangeDetection()` is active. Never call `NgZone.run()` or `markForCheck()`.
+- **File structure** — Every component must have at minimum three files: `component-name.component.ts`, `component-name.component.html`, and `component-name.component.spec.ts`. Always use `templateUrl` (never inline `template`). Add a `component-name.component.css` only when component-scoped styles are needed.
+- **CSS @apply** — Any `class="..."` attribute longer than 80 characters, or any repeated Tailwind class combination within the same component, must be extracted to the component's `.css` file using `@apply`. Use semantic BEM-style names (e.g., `.form-input`, `.paginator-nav-btn`). Register the file with `styleUrl` in the decorator. Never write inline class strings longer than 80 characters.
+- **CSS @reference** — Every component `.css` file that uses `@apply` must start with `@reference "tailwindcss";` as its first line. This is required by Tailwind CSS v4 so the build can resolve utility classes inside `@apply` without duplicating the stylesheet.
 
 ### Routing
 
@@ -89,6 +92,12 @@ Login validates `name` + `password` against `json-server /users`. On success, a 
 All main views must handle four explicit states: `loading`, `empty`, `error`, `forbidden`. No silent failures.
 
 ### Mobile-first
+
+> **Rule:** Design every template starting from the smallest screen (375 px). Add `sm:` / `md:` / `lg:` breakpoint prefixes to enhance layout — never use them as the base. Default (unprefixed) classes must work on a narrow mobile viewport.
+>
+> - Stack elements vertically by default; use `flex-row` or `grid-cols-N` only at `sm:` and above
+> - Minimum tap target: 44 × 44 px — use generous `px`/`py` on interactive elements
+> - Test unprefixed classes on a narrow viewport before adding breakpoint variants
 
 TailwindCSS utility classes; all layouts designed for mobile first, then enhanced for desktop breakpoints.
 
