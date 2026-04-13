@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import type { User } from '../../login/domain/login.model';
 import type { Comment, Post } from './post.model';
 
 export interface IPostRepository {
@@ -10,6 +11,7 @@ export interface IPostRepository {
   getComments(postId: number): Promise<Comment[]>;
   createComment(comment: Omit<Comment, 'id'>): Promise<Comment>;
   deleteComment(commentId: number): Promise<void>;
+  getUsers(): Promise<User[]>;
 }
 
 export const POST_REPOSITORY = new InjectionToken<IPostRepository>('POST_REPOSITORY');

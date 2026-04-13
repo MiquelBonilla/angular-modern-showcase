@@ -15,6 +15,10 @@ export const routes: Routes = [
   {
     path: 'posts',
     canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/posts/ui/posts-shell/posts-shell.component').then(
+        (m) => m.PostsShellComponent,
+      ),
     children: [
       {
         path: '',
