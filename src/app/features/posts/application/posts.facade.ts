@@ -150,17 +150,22 @@ export class PostsFacade {
   }
 
   async createPost(post: Omit<Post, 'id'>): Promise<void> {
-    await this.repo.create(post);
+    const newPost = await this.repo.create(post);
+    this.postsResource.value.set([...(this.postsResource.value() ?? []), newPost]);
     this.postsResource.reload();
   }
 
   async updatePost(id: number, post: Partial<Post>): Promise<void> {
-    await this.repo.update(id, post);
+    const updated = await this.repo.update(id, post);
+    const current = this.postsResource.value() ?? [];
+    this.postsResource.value.set(current.map((p) => (p.id === id ? { ...p, ...updated } : p)));
     this.postsResource.reload();
   }
 
   async deletePost(id: number): Promise<void> {
     await this.repo.delete(id);
+    const current = this.postsResource.value() ?? [];
+    this.postsResource.value.set(current.filter((p) => p.id !== id));
     this.postsResource.reload();
   }
 
