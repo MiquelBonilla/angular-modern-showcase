@@ -1,8 +1,11 @@
 import { InjectionToken } from '@angular/core';
+import { HttpResourceRef } from '@angular/common/http';
 import type { User } from '../../login/domain/login.model';
 import type { Comment, Post } from './post.model';
 
 export interface IPostRepository {
+  readonly postsResource: HttpResourceRef<Post[]>;
+  readonly usersResource: HttpResourceRef<User[]>;
   getAll(): Promise<Post[]>;
   getById(id: number): Promise<Post>;
   create(post: Omit<Post, 'id'>): Promise<Post>;
