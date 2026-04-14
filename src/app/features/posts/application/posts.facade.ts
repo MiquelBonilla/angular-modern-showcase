@@ -34,7 +34,7 @@ export class PostsFacade {
   private readonly allPostsWithAuthor = computed<PostWithAuthor[]>(() => {
     const posts = this.postsResource.value() ?? [];
     const users = this.usersResource.value() ?? [];
-    const userMap = new Map<number, User>(users.map((u) => [Number(u.id), u]));
+    const userMap = new Map<number, User>(users.map((u) => [u.id, u]));
     return posts.map((p) => ({
       ...p,
       author: {
