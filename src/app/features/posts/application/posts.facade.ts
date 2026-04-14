@@ -1,8 +1,6 @@
 import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { httpResource } from '@angular/common/http';
 import { AuthService } from '../../../core/auth/auth.service';
-import { environment } from '../../../../environments/environment';
 import type { User } from '../../login/domain/login.model';
 import { POST_REPOSITORY } from '../domain/post.repository';
 import type { Comment, Post, PostWithAuthor } from '../domain/post.model';
@@ -13,16 +11,9 @@ export class PostsFacade {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  // ── Raw data via httpResource ────────────────────────────────────────────────
-  private readonly postsResource = httpResource<Post[]>(
-    () => `${environment.apiUrl}/posts`,
-    { defaultValue: [] },
-  );
-
-  private readonly usersResource = httpResource<User[]>(
-    () => `${environment.apiUrl}/users`,
-    { defaultValue: [] },
-  );
+  // ── Raw data via httpResource (owned by infrastructure) ──────────────────────
+  private readonly postsResource = this.repo.postsResource;
+  private readonly usersResource = this.repo.usersResource;
 
   // ── Filter signals ───────────────────────────────────────────────────────────
   readonly searchQuery = signal('');
@@ -44,7 +35,7 @@ export class PostsFacade {
   private readonly allPostsWithAuthor = computed<PostWithAuthor[]>(() => {
     const posts = this.postsResource.value() ?? [];
     const users = this.usersResource.value() ?? [];
-    const userMap = new Map<number, User>(users.map((u) => [u.id, u]));
+    const userMap = new Map<number, User>(users.map((u) => [Number(u.id), u]));
     return posts.map((p) => ({
       ...p,
       author: {
@@ -150,22 +141,17 @@ export class PostsFacade {
   }
 
   async createPost(post: Omit<Post, 'id'>): Promise<void> {
-    const newPost = await this.repo.create(post);
-    this.postsResource.value.set([...(this.postsResource.value() ?? []), newPost]);
+    await this.repo.create(post);
     this.postsResource.reload();
   }
 
   async updatePost(id: number, post: Partial<Post>): Promise<void> {
-    const updated = await this.repo.update(id, post);
-    const current = this.postsResource.value() ?? [];
-    this.postsResource.value.set(current.map((p) => (p.id === id ? { ...p, ...updated } : p)));
+    await this.repo.update(id, post);
     this.postsResource.reload();
   }
 
   async deletePost(id: number): Promise<void> {
     await this.repo.delete(id);
-    const current = this.postsResource.value() ?? [];
-    this.postsResource.value.set(current.filter((p) => p.id !== id));
     this.postsResource.reload();
   }
 
