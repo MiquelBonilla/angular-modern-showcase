@@ -8,11 +8,10 @@ import type { IAuthRepository } from '../domain/auth.repository';
 @Injectable()
 export class AuthHttpRepository implements IAuthRepository {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = environment.apiUrl;
 
   async login(credentials: Credentials): Promise<User> {
     const users = await firstValueFrom(
-      this.http.get<User[]>(`${this.baseUrl}/users`, {
+      this.http.get<User[]>(`${environment.apiUrl}/users`, {
         params: { name: credentials.name, password: credentials.password },
       }),
     );
