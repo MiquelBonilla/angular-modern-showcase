@@ -1,23 +1,28 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, httpResource } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type { User } from '../../login/domain/login.model';
+import type { UserDto } from '../../login/infrastructure/user.dto';
+import { mapUserDtoToUser } from '../../login/infrastructure/user.mapper';
 import type { Comment, Post } from '../domain/post.model';
 import type { IPostRepository } from '../domain/post.repository';
+import { createHttpResourceList } from '../../../shared/http/http-resource.helpers';
+import type { CommentDto, PostDto } from './post.dto';
+import { mapCommentDtoToComment, mapPostDtoToPost } from './post.mapper';
 
 @Injectable()
 export class PostHttpRepository implements IPostRepository {
   private readonly http = inject(HttpClient);
 
-  readonly postsResource = httpResource<Post[]>(
+  readonly postsResource = createHttpResourceList<PostDto, Post>(
     () => `${environment.apiUrl}/posts`,
-    { defaultValue: [] },
+    { map: mapPostDtoToPost },
   );
 
-  readonly usersResource = httpResource<User[]>(
+  readonly usersResource = createHttpResourceList<UserDto, User>(
     () => `${environment.apiUrl}/users`,
-    { defaultValue: [] },
+    { map: mapUserDtoToUser },
   );
 
   async getAll(): Promise<Post[]> {
