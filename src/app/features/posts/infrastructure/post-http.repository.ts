@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type { User } from '../../login/domain/login.model';
@@ -9,43 +9,54 @@ import type { IPostRepository } from '../domain/post.repository';
 @Injectable()
 export class PostHttpRepository implements IPostRepository {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = environment.apiUrl;
+
+  readonly postsResource = httpResource<Post[]>(
+    () => `${environment.apiUrl}/posts`,
+    { defaultValue: [] },
+  );
+
+  readonly usersResource = httpResource<User[]>(
+    () => `${environment.apiUrl}/users`,
+    { defaultValue: [] },
+  );
 
   async getAll(): Promise<Post[]> {
-    return firstValueFrom(this.http.get<Post[]>(`${this.baseUrl}/posts`));
+    return firstValueFrom(this.http.get<Post[]>(`${environment.apiUrl}/posts`));
   }
 
   async getById(id: number): Promise<Post> {
-    return firstValueFrom(this.http.get<Post>(`${this.baseUrl}/posts/${id}`));
+    return firstValueFrom(this.http.get<Post>(`${environment.apiUrl}/posts/${id}`));
   }
 
   async create(post: Omit<Post, 'id'>): Promise<Post> {
-    return firstValueFrom(this.http.post<Post>(`${this.baseUrl}/posts`, post));
+    return firstValueFrom(this.http.post<Post>(`${environment.apiUrl}/posts`, post));
   }
 
   async update(id: number, post: Partial<Post>): Promise<Post> {
-    return firstValueFrom(this.http.patch<Post>(`${this.baseUrl}/posts/${id}`, post));
+    return firstValueFrom(this.http.patch<Post>(`${environment.apiUrl}/posts/${id}`, post));
   }
 
   async delete(id: number): Promise<void> {
-    return firstValueFrom(this.http.delete<void>(`${this.baseUrl}/posts/${id}`));
+    return firstValueFrom(this.http.delete<void>(`${environment.apiUrl}/posts/${id}`));
   }
 
   async getComments(postId: number): Promise<Comment[]> {
     return firstValueFrom(
-      this.http.get<Comment[]>(`${this.baseUrl}/comments`, { params: { postId } }),
+      this.http.get<Comment[]>(`${environment.apiUrl}/comments`, { params: { postId } }),
     );
   }
 
   async createComment(comment: Omit<Comment, 'id'>): Promise<Comment> {
-    return firstValueFrom(this.http.post<Comment>(`${this.baseUrl}/comments`, comment));
+    return firstValueFrom(this.http.post<Comment>(`${environment.apiUrl}/comments`, comment));
   }
 
   async deleteComment(commentId: number): Promise<void> {
-    return firstValueFrom(this.http.delete<void>(`${this.baseUrl}/comments/${commentId}`));
+    return firstValueFrom(
+      this.http.delete<void>(`${environment.apiUrl}/comments/${commentId}`),
+    );
   }
 
   async getUsers(): Promise<User[]> {
-    return firstValueFrom(this.http.get<User[]>(`${this.baseUrl}/users`));
+    return firstValueFrom(this.http.get<User[]>(`${environment.apiUrl}/users`));
   }
 }
