@@ -22,7 +22,6 @@ export class PostsFacade {
 
   // ── Pagination — linkedSignal resets page to 1 when any filter changes ───────
   readonly currentPage = linkedSignal(() => {
-    // Track all filter signals so any change triggers a reset to page 1
     this.searchQuery();
     this.authorFilter();
     this.tagFilter();
