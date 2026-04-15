@@ -1,9 +1,9 @@
-import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { User } from '../../login/domain/login.model';
 import { POST_REPOSITORY } from '../domain/post.repository';
-import type { Comment, Post, PostWithAuthor } from '../domain/post.model';
+import type { Comment, CommentWithAuthor, Post, PostWithAuthor } from '../domain/post.model';
 
 @Injectable({ providedIn: 'root' })
 export class PostsFacade {
@@ -99,7 +99,70 @@ export class PostsFacade {
 
   // ── Single-post state (used by detail/form pages) ────────────────────────────
   readonly selectedPost = signal<Post | null>(null);
-  readonly comments = signal<Comment[]>([]);
+
+  readonly selectedPostWithAuthor = computed<PostWithAuthor | null>(() => {
+    const post = this.selectedPost();
+    if (!post) return null;
+    const users = this.usersResource.value() ?? [];
+    const userMap = new Map<number, User>(users.map((u) => [u.id, u]));
+    return {
+      ...post,
+      author: {
+        id: post.userId,
+        name: userMap.get(post.userId)?.name ?? 'Unknown',
+        avatar: userMap.get(post.userId)?.avatar,
+      },
+    };
+  });
+
+  // ── Comments pagination ───────────────────────────────────────────────────────
+  private readonly COMMENTS_LIMIT = 5;
+
+  readonly commentsPostId = signal<number | null>(null);
+
+  private readonly commentsPage = linkedSignal(() => {
+    this.commentsPostId();
+    return 1;
+  });
+
+  readonly allComments = signal<Comment[]>([]);
+  readonly hasMoreComments = signal(false);
+  readonly commentsLoading = signal(false);
+
+  readonly allCommentsWithAuthor = computed<CommentWithAuthor[]>(() => {
+    const userMap = new Map<number, User>(
+      (this.usersResource.value() ?? []).map((u) => [u.id, u]),
+    );
+    return this.allComments().map((c) => ({
+      ...c,
+      author: {
+        id: c.userId,
+        name: userMap.get(c.userId)?.name ?? 'Unknown',
+        avatar: userMap.get(c.userId)?.avatar,
+      },
+    }));
+  });
+
+  constructor() {
+    effect(async () => {
+      const postId = this.commentsPostId();
+      const page = this.commentsPage();
+      if (postId === null) return;
+
+      this.commentsLoading.set(true);
+      try {
+        const data = await this.repo.getCommentsPaged(postId, page, this.COMMENTS_LIMIT);
+        if (page === 1) {
+          this.allComments.set(data);
+        } else {
+          this.allComments.update((prev) => [...prev, ...data]);
+        }
+        this.hasMoreComments.set(data.length >= this.COMMENTS_LIMIT);
+      } finally {
+        this.commentsLoading.set(false);
+      }
+    });
+  }
 
   // ── Filter mutators ──────────────────────────────────────────────────────────
   setSearchQuery(q: string): void {
@@ -154,8 +217,28 @@ export class PostsFacade {
     this.postsResource.reload();
   }
 
-  async loadComments(postId: number): Promise<void> {
-    const comments = await this.repo.getComments(postId);
-    this.comments.set(comments);
+  loadNextCommentsPage(): void {
+    if (this.hasMoreComments() && !this.commentsLoading()) {
+      this.commentsPage.update((p) => p + 1);
+    }
+  }
+
+  async createComment(body: string, postId: number): Promise<void> {
+    const currentUser = this.authService.currentUser();
+    if (!currentUser) throw new Error('Usuario no autenticado');
+    await this.repo.createComment({
+      body,
+      postId: Number(postId),
+      userId: Number(currentUser.id),
+      createdAt: new Date().toISOString(),
+    });
+    this.allComments.set([]);
+    this.commentsPage.update(() => 1);
+  }
+
+  async deleteComment(commentId: number, postId: number): Promise<void> {
+    await this.repo.deleteComment(commentId);
+    this.allComments.set([]);
+    this.commentsPage.update(() => 1);
   }
 }
