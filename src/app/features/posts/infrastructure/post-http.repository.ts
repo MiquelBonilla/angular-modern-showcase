@@ -46,17 +46,20 @@ export class PostHttpRepository implements IPostRepository {
   }
 
   async getCommentsPaged(postId: number, page: number, limit: number): Promise<Comment[]> {
-    const response = await firstValueFrom(
-      this.http.get<{ data: Comment[]; items: number; next: number | null }>(
+    const dtos = await firstValueFrom(
+      this.http.get<CommentDto[]>(
         `${environment.apiUrl}/comments`,
-        { params: { postId, _page: page, _per_page: limit } },
+        { params: { postId, _page: page, _limit: limit } },
       ),
     );
-    return response.data ?? [];
+    return (dtos ?? []).map(mapCommentDtoToComment);
   }
 
   async createComment(comment: Omit<Comment, 'id'>): Promise<Comment> {
-    return firstValueFrom(this.http.post<Comment>(`${environment.apiUrl}/comments`, comment));
+    const dto = await firstValueFrom(
+      this.http.post<CommentDto>(`${environment.apiUrl}/comments`, comment),
+    );
+    return mapCommentDtoToComment(dto);
   }
 
   async deleteComment(commentId: number): Promise<void> {
