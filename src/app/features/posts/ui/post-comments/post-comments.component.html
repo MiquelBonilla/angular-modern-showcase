@@ -1,66 +1,56 @@
 <div class="space-y-6">
 
-  <!-- Lista de comentarios: lazy mediante @defer (on viewport) -->
-  @defer (on viewport) {
-
-    @if (facade.allCommentsWithAuthor().length === 0 && !facade.commentsLoading()) {
-      <p class="text-sm text-gray-400">Aún no hay comentarios. ¡Sé el primero!</p>
-    } @else {
-      <ul class="space-y-4">
-        @for (comment of facade.allCommentsWithAuthor(); track comment.id) {
-          <li class="post-comments__item">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                @if (comment.author.avatar) {
-                  <img
-                    [src]="comment.author.avatar"
-                    [alt]="comment.author.name"
-                    class="size-7 rounded-full object-cover"
-                  />
-                } @else {
-                  <span class="post-comments__avatar-fallback">
-                    {{ comment.author.name[0].toUpperCase() }}
-                  </span>
-                }
-                <span class="text-sm font-medium text-gray-700">{{ comment.author.name }}</span>
-              </div>
-              @if (facade.isOwner(comment.userId)) {
-                <button
-                  type="button"
-                  (click)="onDeleteComment(comment.id)"
-                  class="post-comments__delete-btn"
-                  aria-label="Eliminar comentario"
-                >
-                  Eliminar
-                </button>
+  @if (facade.allCommentsWithAuthor().length === 0 && !facade.commentsLoading()) {
+    <p class="text-sm text-gray-400">Aún no hay comentarios. ¡Sé el primero!</p>
+  } @else {
+    <ul class="space-y-4">
+      @for (comment of facade.allCommentsWithAuthor(); track comment.id) {
+        <li class="post-comments__item">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              @if (comment.author.avatar) {
+                <img
+                  [src]="comment.author.avatar"
+                  [alt]="comment.author.name"
+                  class="size-7 rounded-full object-cover"
+                />
+              } @else {
+                <span class="post-comments__avatar-fallback">
+                  {{ comment.author.name.toUpperCase() }}
+                </span>
               }
+              <span class="text-sm font-medium text-gray-700">{{ comment.author.name }}</span>
             </div>
-            <p class="mt-2 text-sm leading-relaxed text-gray-600">{{ comment.body }}</p>
-            @if (comment.createdAt) {
-              <time class="mt-1 block text-xs text-gray-400" [dateTime]="comment.createdAt">
-                {{ comment.createdAt | date: 'dd MMM yyyy, HH:mm' }}
-              </time>
+            @if (facade.isOwner(comment.userId)) {
+              <button
+                type="button"
+                (click)="onDeleteComment(comment.id)"
+                class="post-comments__delete-btn"
+                aria-label="Eliminar comentario"
+              >
+                Eliminar
+              </button>
             }
-          </li>
-        }
-      </ul>
-
-      @if (facade.hasMoreComments()) {
-        <div #sentinel class="h-4 w-full"></div>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-gray-600">{{ comment.body }}</p>
+          @if (comment.createdAt) {
+            <time class="mt-1 block text-xs text-gray-400" [dateTime]="comment.createdAt">
+              {{ comment.createdAt | date: 'dd MMM yyyy, HH:mm' }}
+            </time>
+          }
+        </li>
       }
+    </ul>
 
-      @if (facade.commentsLoading()) {
-        <app-loading-spinner message="Cargando más comentarios..." />
-      }
+    @if (facade.hasMoreComments()) {
+      <div #sentinel class="h-4 w-full"></div>
     }
 
-  } @placeholder {
-    <div class="h-16 animate-pulse rounded-xl bg-gray-100"></div>
-  } @loading {
-    <app-loading-spinner message="Cargando comentarios..." />
+    @if (facade.commentsLoading()) {
+      <app-loading-spinner message="Cargando más comentarios..." />
+    }
   }
 
-  <!-- Formulario: siempre visible, no diferido -->
   <div class="post-comments__form-wrapper">
     <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-500">
       Añadir comentario

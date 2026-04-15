@@ -60,14 +60,17 @@ export class PostCommentsComponent implements OnDestroy {
     this.observer?.disconnect();
   }
 
-  private setupObserver(): void {
+private setupObserver(): void {
     this.observer?.disconnect();
     const sentinel = this.sentinelRef?.nativeElement;
+    
+    // Si no hay centinela o ya no hay más comentarios, abortamos.
     if (!sentinel || !this.facade.hasMoreComments()) return;
 
     this.observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) {
+        // Añadimos la guardia: !this.facade.commentsLoading()
+        if (entries[0].isIntersecting && !this.facade.commentsLoading()) {
           this.facade.loadNextCommentsPage();
         }
       },
@@ -82,6 +85,7 @@ export class PostCommentsComponent implements OnDestroy {
       this.submitError.set(null);
       try {
         await this.facade.createComment(this.commentModel().body, this.postId());
+        this.commentModel.set({ body: '' });
         this.commentForm().reset();
       } catch (err) {
         this.submitError.set(

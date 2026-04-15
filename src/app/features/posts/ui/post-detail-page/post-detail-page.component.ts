@@ -35,7 +35,10 @@ export class PostDetailPageComponent {
   readonly postId = computed(() => Number(this.routeId()));
   readonly pageState = signal<PageState>('loading');
   readonly post = computed(() => this.facade.selectedPostWithAuthor());
-  readonly isOwner = computed(() => this.facade.isOwner(this.post()?.userId ?? -1));
+  readonly isOwner = computed(() => {
+    const post = this.post();
+    return post !== null && this.facade.isOwner(post.userId);
+  });
 
   constructor() {
     effect(() => {
@@ -54,8 +57,7 @@ export class PostDetailPageComponent {
   }
 
   protected onDelete(): void {
-    this.facade.deletePost(this.postId()).then(() => {
-      this.router.navigate(['/posts']);
-    });
+    if (!window.confirm('¿Eliminar este post? Esta acción no se puede deshacer.')) return;
+    this.facade.deletePost(this.postId()).then(() => this.router.navigate(['/posts']));
   }
 }

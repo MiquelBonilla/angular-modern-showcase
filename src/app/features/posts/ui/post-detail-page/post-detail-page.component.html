@@ -1,17 +1,12 @@
 @if (pageState() === 'loading') {
   <app-loading-spinner message="Cargando post..." />
 } @else if (pageState() === 'error') {
-  <app-error-state
-    message="No se pudo cargar el post."
-    (retryClicked)="retryLoad()"
-  />
+  <app-error-state message="No se pudo cargar el post." (retryClicked)="retryLoad()" />
 } @else if (post()) {
   <div class="mx-auto max-w-3xl space-y-6 px-4 py-6">
-
     <!-- Header: title (left) + actions (right, owner only) -->
     <div class="post-detail__header">
       <h1 class="post-detail__title">{{ post()!.title }}</h1>
-
       @if (isOwner()) {
         <div class="flex shrink-0 items-center gap-2">
           <a [routerLink]="['/posts', post()!.id, 'edit']" class="post-detail__edit-btn">
@@ -58,12 +53,14 @@
     <!-- Comments (deferred until post is ready) -->
     <section>
       <h2 class="mb-4 text-lg font-semibold text-gray-800">Comentarios</h2>
-      @defer (when pageState() === 'ready') {
+
+      @defer (on viewport; prefetch on idle) {
         <app-post-comments [postId]="post()!.id" />
+      } @placeholder {
+        <div class="h-40 animate-pulse rounded-xl bg-gray-100 mt-4"></div>
       } @loading {
-        <app-loading-spinner message="Cargando comentarios..." />
+        <app-loading-spinner message="Descargando módulo de comentarios..." />
       }
     </section>
-
   </div>
 }
