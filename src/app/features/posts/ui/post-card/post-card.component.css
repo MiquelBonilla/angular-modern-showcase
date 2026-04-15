@@ -9,7 +9,3 @@
   @apply flex size-7 items-center justify-center rounded-full bg-indigo-100
     text-xs font-bold text-indigo-700;
 }
-
-.post-card-delete-btn {
-  @apply rounded px-2 py-1 text-xs font-medium text-red-500 hover:bg-red-50;
-}

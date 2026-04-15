@@ -44,16 +44,4 @@
     </div>
   </a>
 
-  <!-- Delete button (only for owner) — outside the anchor to avoid nested interaction -->
-  @if (canDelete()) {
-    <div class="border-t border-gray-100 pt-2">
-      <button
-        type="button"
-        (click)="deleteRequested.emit(post().id)"
-        class="post-card-delete-btn"
-      >
-        Eliminar
-      </button>
-    </div>
-  }
 </article>

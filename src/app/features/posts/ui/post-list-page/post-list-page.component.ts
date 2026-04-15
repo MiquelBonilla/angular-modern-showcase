@@ -32,7 +32,5 @@ export class PostListPageComponent {
     this.facade.setTagFilter(value || null);
   }
 
-  protected onDelete(postId: number): void {
-    this.facade.deletePost(postId);
-  }
+
 }

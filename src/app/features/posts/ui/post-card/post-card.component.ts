@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MonthYearPipe } from '../../../../shared/ui/pipes/month-year.pipe';
 import type { PostWithAuthor } from '../../domain/post.model';
@@ -12,6 +12,4 @@ import type { PostWithAuthor } from '../../domain/post.model';
 })
 export class PostCardComponent {
   readonly post = input.required<PostWithAuthor>();
-  readonly canDelete = input(false);
-  readonly deleteRequested = output<number>();
 }
