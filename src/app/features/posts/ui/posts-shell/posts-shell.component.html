@@ -1,13 +1,14 @@
 <div class="min-h-screen bg-gray-50">
   <!-- Header only for post list page -->
-  @if (showHeader()) {
   <header class="sticky top-0 z-10 border-b border-gray-200 bg-white shadow-sm">
     <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
       <!-- Brand -->
-      <a routerLink="/posts" class="shrink-0 text-xl font-bold text-indigo-600 no-underline">TechPoC</a>
+      <a routerLink="/posts" class="shrink-0 text-xl font-bold text-indigo-600 no-underline"
+        >TechPoC</a
+      >
 
       <!-- Search -->
-      <div class="flex-1">
+      <div class="flex-1" [class.invisible]="!showHeader()">
         <input
           type="search"
           placeholder="Buscar posts"
@@ -27,7 +28,6 @@
       <button (click)="facade.logout()" class="shell-logout-btn">Salir</button>
     </div>
   </header>
-  }
 
   <!-- Child route content -->
   <main class="mx-auto max-w-7xl px-4 py-6">
