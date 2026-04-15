@@ -1,7 +1,69 @@
-<!-- TODO: implement post detail with author and @defer comments -->
-<div class="container mx-auto p-4">
-  <p>Post detail placeholder</p>
-  @defer {
-    <app-post-comments [postId]="0" />
-  }
-</div>
+@if (pageState() === 'loading') {
+  <app-loading-spinner message="Cargando post..." />
+} @else if (pageState() === 'error') {
+  <app-error-state
+    message="No se pudo cargar el post."
+    (retryClicked)="retryLoad()"
+  />
+} @else if (post()) {
+  <div class="mx-auto max-w-3xl space-y-6 px-4 py-6">
+
+    <!-- Header: title (left) + actions (right, owner only) -->
+    <div class="post-detail__header">
+      <h1 class="post-detail__title">{{ post()!.title }}</h1>
+
+      @if (isOwner()) {
+        <div class="flex shrink-0 items-center gap-2">
+          <a [routerLink]="['/posts', post()!.id, 'edit']" class="post-detail__edit-btn">
+            Editar
+          </a>
+          <button type="button" (click)="onDelete()" class="post-detail__delete-btn">
+            Eliminar
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Author row -->
+    <div class="flex items-center gap-3">
+      @if (post()!.author.avatar) {
+        <img
+          [src]="post()!.author.avatar"
+          [alt]="post()!.author.name"
+          class="size-9 rounded-full object-cover"
+        />
+      } @else {
+        <span class="post-detail__avatar-fallback">
+          {{ post()!.author.name[0].toUpperCase() }}
+        </span>
+      }
+      <div class="flex flex-col">
+        <span class="text-sm font-medium text-gray-800">{{ post()!.author.name }}</span>
+        <span class="text-xs text-gray-400">{{ post()!.createdAt | monthYear }}</span>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <p class="text-base leading-relaxed text-gray-700">{{ post()!.body }}</p>
+
+    <!-- Tags -->
+    @if (post()!.tags?.length) {
+      <div class="flex flex-wrap gap-2">
+        @for (tag of post()!.tags; track tag) {
+          <span class="post-detail__tag">{{ tag }}</span>
+        }
+      </div>
+    }
+
+    <!-- Comments (deferred until post is ready) -->
+    <section>
+      <h2 class="mb-4 text-lg font-semibold text-gray-800">Comentarios</h2>
+      @defer (when pageState() === 'ready') {
+        <app-post-comments [postId]="post()!.id" />
+      } @loading {
+        <app-loading-spinner message="Cargando comentarios..." />
+      }
+    </section>
+
+  </div>
+}
