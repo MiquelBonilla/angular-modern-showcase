@@ -11,7 +11,7 @@ export interface IPostRepository {
   create(post: Omit<Post, 'id'>): Promise<Post>;
   update(id: number, post: Partial<Post>): Promise<Post>;
   delete(id: number): Promise<void>;
-  getComments(postId: number): Promise<Comment[]>;
+  getCommentsPaged(postId: number, page: number, limit: number): Promise<Comment[]>;
   createComment(comment: Omit<Comment, 'id'>): Promise<Comment>;
   deleteComment(commentId: number): Promise<void>;
   getUsers(): Promise<User[]>;
