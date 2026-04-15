@@ -9,9 +9,9 @@
       <div class="flex flex-col gap-1">
         <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Autores</label>
         <select (change)="onAuthorChange($any($event.target).value)" class="filter-select">
-          <option value="">Todos</option>
+          <option value="" [selected]="facade.authorFilter() === null">Todos</option>
           @for (user of facade.users(); track user.id) {
-            <option [value]="user.id">{{ user.name }}</option>
+            <option [value]="user.id" [selected]="facade.authorFilter() === user.id">{{ user.name }}</option>
           }
         </select>
       </div>
@@ -21,11 +21,11 @@
         <label class="text-xs font-medium uppercase tracking-wide text-gray-500">Tags</label>
         <select
           (change)="onTagChange($any($event.target).value)"
-          class="filter-select appearance-none bg-white"
+          class="filter-select"
         >
-          <option value="">Todos</option>
+          <option value="" [selected]="facade.tagFilter() === null">Todos</option>
           @for (tag of facade.availableTags(); track tag) {
-            <option [value]="tag">{{ tag }}</option>
+            <option [value]="tag" [selected]="facade.tagFilter() === tag">{{ tag }}</option>
           }
         </select>
       </div>

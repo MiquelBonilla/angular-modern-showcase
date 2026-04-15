@@ -31,6 +31,4 @@ export class PostListPageComponent {
   protected onTagChange(value: string): void {
     this.facade.setTagFilter(value || null);
   }
-
-
 }
