@@ -56,7 +56,11 @@
     <!-- Card grid -->
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       @for (post of facade.paginatedPosts(); track post.id) {
-        <app-post-card [post]="post" (deleteRequested)="onDelete($event)" />
+        <app-post-card
+          [post]="post"
+          [canDelete]="facade.isOwner(post.userId)"
+          (deleteRequested)="onDelete($event)"
+        />
       }
     </div>
 
