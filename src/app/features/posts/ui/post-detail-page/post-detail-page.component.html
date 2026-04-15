@@ -4,37 +4,37 @@
   <app-error-state message="No se pudo cargar el post." (retryClicked)="retryLoad()" />
 } @else if (post()) {
   <div class="mx-auto max-w-3xl space-y-6 px-4 py-6">
-    <!-- Header: title (left) + actions (right, owner only) -->
+    <!-- Header: title / author+date / actions (grid, 2-col mobile → 3-col desktop) -->
     <div class="post-detail__header">
       <h1 class="post-detail__title">{{ post()!.title }}</h1>
-      @if (isOwner()) {
-        <div class="flex shrink-0 items-center gap-2">
+
+      <div class="post-detail__author">
+        @if (post()!.author.avatar) {
+          <img
+            [src]="post()!.author.avatar"
+            [alt]="post()!.author.name"
+            class="size-9 rounded-full object-cover"
+          />
+        } @else {
+          <span class="post-detail__avatar-fallback">
+            {{ post()!.author.name[0].toUpperCase() }}
+          </span>
+        }
+        <div class="flex flex-col sm:items-end">
+          <span class="text-sm font-medium text-gray-800">{{ post()!.author.name }}</span>
+          <span class="text-xs text-gray-400">{{ post()!.createdAt | monthYear }}</span>
+        </div>
+      </div>
+
+      <div class="post-detail__actions">
+        @if (isOwner()) {
           <a [routerLink]="['/posts', post()!.id, 'edit']" class="post-detail__edit-btn">
             Editar
           </a>
           <button type="button" (click)="onDelete()" class="post-detail__delete-btn">
             Eliminar
           </button>
-        </div>
-      }
-    </div>
-
-    <!-- Author row -->
-    <div class="flex items-center gap-3">
-      @if (post()!.author.avatar) {
-        <img
-          [src]="post()!.author.avatar"
-          [alt]="post()!.author.name"
-          class="size-9 rounded-full object-cover"
-        />
-      } @else {
-        <span class="post-detail__avatar-fallback">
-          {{ post()!.author.name[0].toUpperCase() }}
-        </span>
-      }
-      <div class="flex flex-col">
-        <span class="text-sm font-medium text-gray-800">{{ post()!.author.name }}</span>
-        <span class="text-xs text-gray-400">{{ post()!.createdAt | monthYear }}</span>
+        }
       </div>
     </div>
 
