@@ -1,0 +1,28 @@
+@reference "tailwindcss";
+
+.post-comments__item {
+  @apply rounded-xl border border-gray-100 bg-white p-4 shadow-sm;
+}
+
+.post-comments__avatar-fallback {
+  @apply flex size-7 shrink-0 items-center justify-center rounded-full
+    bg-indigo-100 text-xs font-bold text-indigo-700;
+}
+
+.post-comments__delete-btn {
+  @apply rounded px-2 py-1 text-xs font-medium text-red-500 hover:bg-red-50;
+}
+
+.post-comments__form-wrapper {
+  @apply rounded-xl border border-gray-100 bg-white p-4 shadow-sm;
+}
+
+.post-comments__textarea {
+  @apply w-full resize-none rounded-lg bg-slate-100 px-3 py-2.5
+    text-sm text-gray-900 placeholder-gray-400 focus:outline-none;
+}
+
+.post-comments__submit-btn {
+  @apply rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white
+    hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50;
+}

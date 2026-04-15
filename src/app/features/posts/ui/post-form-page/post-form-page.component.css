@@ -1,0 +1,36 @@
+@reference "tailwindcss";
+
+/* Shared base for all field controls — avoids duplicating focus utilities */
+.post-form-page__ctrl {
+  @apply w-full rounded-sm bg-slate-200 text-sm text-gray-900
+    placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400;
+}
+
+/* Standard padding for text input */
+.post-form-page__input {
+  @apply px-3 py-2.5;
+}
+
+/* Textarea: resizable, min height */
+.post-form-page__textarea {
+  @apply min-h-[300px] resize-y px-3 py-2.5;
+}
+
+/* Tags input: extra left padding to clear the # icon */
+.post-form-page__tags-input {
+  @apply py-2.5 pl-7 pr-3;
+}
+
+/* Action bar: responsive layout */
+.post-form-page__actions {
+  @apply flex flex-col gap-3 border-t border-gray-200 pt-4
+    sm:flex-row sm:items-center sm:justify-between;
+}
+
+/* Submit / Publish gradient button */
+.post-form-page__submit-btn {
+  @apply inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-br
+    from-blue-700 to-blue-500 px-5 py-2.5 text-sm font-semibold text-white
+    shadow-sm hover:from-blue-800 hover:to-blue-600
+    focus:outline-none focus:ring-2 focus:ring-blue-500;
+}

@@ -41,3 +41,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+README_REQUERIMIENTOS.md
+.claude/settings.local.json
+docs/svgs/PostDetail
+.claude/settings.local.json

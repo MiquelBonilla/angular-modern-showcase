@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { PostsFacade } from '../../application/posts.facade';
 
 @Component({
   selector: 'app-posts-shell',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink],
   templateUrl: './posts-shell.component.html',
   styleUrl: './posts-shell.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,40 @@
+@reference "tailwindcss";
+
+.post-detail__header {
+  @apply grid grid-cols-2 items-center gap-x-6 gap-y-3
+         sm:grid-cols-[1fr_auto_auto];
+}
+
+.post-detail__title {
+  @apply col-span-2 text-2xl font-bold leading-snug text-gray-900
+         sm:col-span-1 sm:text-3xl;
+}
+
+.post-detail__author {
+  @apply flex items-center gap-3;
+}
+
+.post-detail__actions {
+  @apply flex items-center justify-end gap-2;
+}
+
+.post-detail__edit-btn {
+  @apply inline-flex items-center rounded-lg border border-gray-300 px-4 py-2
+    text-sm font-medium text-gray-700 hover:bg-gray-50
+    focus:outline-none focus:ring-2 focus:ring-indigo-200;
+}
+
+.post-detail__delete-btn {
+  @apply inline-flex items-center rounded-lg bg-red-50 px-4 py-2
+    text-sm font-medium text-red-600 hover:bg-red-100
+    focus:outline-none focus:ring-2 focus:ring-red-200;
+}
+
+.post-detail__avatar-fallback {
+  @apply flex size-9 shrink-0 items-center justify-center rounded-full
+    bg-indigo-100 text-sm font-bold text-indigo-700;
+}
+
+.post-detail__tag {
+  @apply rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-600;
+}

@@ -31,8 +31,4 @@ export class PostListPageComponent {
   protected onTagChange(value: string): void {
     this.facade.setTagFilter(value || null);
   }
-
-  protected onDelete(postId: number): void {
-    this.facade.deletePost(postId);
-  }
 }

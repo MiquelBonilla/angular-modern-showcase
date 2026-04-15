@@ -1,11 +1,9 @@
-import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { httpResource } from '@angular/common/http';
 import { AuthService } from '../../../core/auth/auth.service';
-import { environment } from '../../../../environments/environment';
 import type { User } from '../../login/domain/login.model';
 import { POST_REPOSITORY } from '../domain/post.repository';
-import type { Comment, Post, PostWithAuthor } from '../domain/post.model';
+import type { Comment, CommentWithAuthor, Post, PostWithAuthor } from '../domain/post.model';
 
 @Injectable({ providedIn: 'root' })
 export class PostsFacade {
@@ -13,16 +11,9 @@ export class PostsFacade {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  // ── Raw data via httpResource ────────────────────────────────────────────────
-  private readonly postsResource = httpResource<Post[]>(
-    () => `${environment.apiUrl}/posts`,
-    { defaultValue: [] },
-  );
-
-  private readonly usersResource = httpResource<User[]>(
-    () => `${environment.apiUrl}/users`,
-    { defaultValue: [] },
-  );
+  // ── Raw data via httpResource (owned by infrastructure) ──────────────────────
+  private readonly postsResource = this.repo.postsResource;
+  private readonly usersResource = this.repo.usersResource;
 
   // ── Filter signals ───────────────────────────────────────────────────────────
   readonly searchQuery = signal('');
@@ -31,7 +22,6 @@ export class PostsFacade {
 
   // ── Pagination — linkedSignal resets page to 1 when any filter changes ───────
   readonly currentPage = linkedSignal(() => {
-    // Track all filter signals so any change triggers a reset to page 1
     this.searchQuery();
     this.authorFilter();
     this.tagFilter();
@@ -109,7 +99,90 @@ export class PostsFacade {
 
   // ── Single-post state (used by detail/form pages) ────────────────────────────
   readonly selectedPost = signal<Post | null>(null);
-  readonly comments = signal<Comment[]>([]);
+
+  readonly selectedPostWithAuthor = computed<PostWithAuthor | null>(() => {
+    const post = this.selectedPost();
+    if (!post) return null;
+    const users = this.usersResource.value() ?? [];
+    const userMap = new Map<number, User>(users.map((u) => [u.id, u]));
+    return {
+      ...post,
+      author: {
+        id: post.userId,
+        name: userMap.get(post.userId)?.name ?? 'Unknown',
+        avatar: userMap.get(post.userId)?.avatar,
+      },
+    };
+  });
+
+  // ── Comments pagination ───────────────────────────────────────────────────────
+  private readonly COMMENTS_LIMIT = 5;
+
+  readonly commentsPostId = signal<number | null>(null);
+
+  private readonly commentsPage = linkedSignal(() => {
+    this.commentsPostId();
+    return 1;
+  });
+
+  readonly allComments = signal<Comment[]>([]);
+  readonly hasMoreComments = signal(false);
+  readonly commentsLoading = signal(false);
+
+  readonly allCommentsWithAuthor = computed<CommentWithAuthor[]>(() => {
+    const userMap = new Map<number, User>(
+      (this.usersResource.value() ?? []).map((u) => [u.id, u]),
+    );
+    return this.allComments().map((c) => ({
+      ...c,
+      author: {
+        id: c.userId,
+        name: userMap.get(c.userId)?.name ?? 'Unknown',
+        avatar: userMap.get(c.userId)?.avatar,
+      },
+    }));
+  });
+
+  constructor() {
+    effect(async () => {
+      const postId = this.commentsPostId();
+      const page = this.commentsPage();
+      if (postId === null) return;
+
+      this.commentsLoading.set(true);
+      try {
+        const data = await this.repo.getCommentsPaged(postId, page, this.COMMENTS_LIMIT);
+        let addedCount = data.length;
+
+        if (page === 1) {
+          this.allComments.set(data);
+        } else {
+          this.allComments.update((prev) => {
+            // Filtramos para evitar meter comentarios que ya existen en el array
+            const uniqueData = data.filter(
+              (newComment) => !prev.some((existing) => existing.id === newComment.id)
+            );
+            addedCount = uniqueData.length;
+            return [...prev, ...uniqueData];
+          });
+        }
+
+        // Cortafuegos contra bucles infinitos:
+        // Si pedimos una página > 1 pero todos los datos eran repetidos (addedCount === 0),
+        // significa que el backend ya no tiene datos nuevos. Apagamos la paginación.
+        if (page > 1 && addedCount === 0) {
+          this.hasMoreComments.set(false);
+        } else {
+          this.hasMoreComments.set(data.length >= this.COMMENTS_LIMIT);
+        }
+      } catch (error) {
+        console.error('Error cargando comentarios:', error);
+        this.hasMoreComments.set(false);
+      } finally {
+        this.commentsLoading.set(false);
+      }
+    });
+  }
 
   // ── Filter mutators ──────────────────────────────────────────────────────────
   setSearchQuery(q: string): void {
@@ -135,6 +208,9 @@ export class PostsFacade {
   }
 
   isOwner(resourceUserId: number): boolean {
+    console.log(resourceUserId)
+    console.log(Number(this.authService.currentUser()?.id))
+    console.log(this.authService.currentUser()?.id === resourceUserId)
     return this.authService.currentUser()?.id === resourceUserId;
   }
 
@@ -164,8 +240,26 @@ export class PostsFacade {
     this.postsResource.reload();
   }
 
-  async loadComments(postId: number): Promise<void> {
-    const comments = await this.repo.getComments(postId);
-    this.comments.set(comments);
+  loadNextCommentsPage(): void {
+    if (this.hasMoreComments() && !this.commentsLoading()) {
+      this.commentsPage.update((p) => p + 1);
+    }
+  }
+
+  async createComment(body: string, postId: number): Promise<void> {
+    const currentUser = this.authService.currentUser();
+    if (!currentUser) throw new Error('Usuario no autenticado');
+    const newComment = await this.repo.createComment({
+      body,
+      postId: Number(postId),
+      userId: Number(currentUser.id),
+      createdAt: new Date().toISOString(),
+    });
+    this.allComments.update((prev) => [...prev, newComment]);
+  }
+
+  async deleteComment(commentId: number, _postId: number): Promise<void> {
+    await this.repo.deleteComment(commentId);
+    this.allComments.update((prev) => prev.filter((c) => c.id !== commentId));
   }
 }

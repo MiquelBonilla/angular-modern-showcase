@@ -25,7 +25,10 @@
       "Bash(npx json-server:*)",
       "Bash(npm install:*)",
       "Bash(git commit:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git stash:*)",
+      "Bash(npm test:*)",
+      "Bash(git push:*)"
     ]
   }
 }

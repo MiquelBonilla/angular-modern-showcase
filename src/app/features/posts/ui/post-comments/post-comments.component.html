@@ -1,4 +1,92 @@
-<!-- TODO: implement comments list with infinite scroll + add comment form -->
-<section>
-  <p>Comments for post {{ postId() }} (lazy loaded via defer)</p>
-</section>
+<div class="space-y-6">
+
+  @if (facade.allCommentsWithAuthor().length === 0 && !facade.commentsLoading()) {
+    <p class="text-sm text-gray-400">Aún no hay comentarios. ¡Sé el primero!</p>
+  } @else {
+    <ul class="space-y-4">
+      @for (comment of facade.allCommentsWithAuthor(); track comment.id) {
+        <li class="post-comments__item">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              @if (comment.author.avatar) {
+                <img
+                  [src]="comment.author.avatar"
+                  [alt]="comment.author.name"
+                  class="size-7 rounded-full object-cover"
+                />
+              } @else {
+                <span class="post-comments__avatar-fallback">
+                  {{ comment.author.name.toUpperCase() }}
+                </span>
+              }
+              <span class="text-sm font-medium text-gray-700">{{ comment.author.name }}</span>
+            </div>
+            @if (facade.isOwner(comment.userId)) {
+              <button
+                type="button"
+                (click)="onDeleteComment(comment.id)"
+                class="post-comments__delete-btn"
+                aria-label="Eliminar comentario"
+              >
+                Eliminar
+              </button>
+            }
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-gray-600">{{ comment.body }}</p>
+          @if (comment.createdAt) {
+            <time class="mt-1 block text-xs text-gray-400" [dateTime]="comment.createdAt">
+              {{ comment.createdAt | date: 'dd MMM yyyy, HH:mm' }}
+            </time>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (facade.hasMoreComments()) {
+      <div #sentinel class="h-4 w-full"></div>
+    }
+
+    @if (facade.commentsLoading()) {
+      <app-loading-spinner message="Cargando más comentarios..." />
+    }
+  }
+
+  <div class="post-comments__form-wrapper">
+    <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-500">
+      Añadir comentario
+    </h3>
+
+    <form (submit)="onSubmitComment(); $event.preventDefault()" class="mt-3 space-y-3">
+
+      @if (submitError()) {
+        <div class="rounded-lg bg-red-50 px-4 py-2 text-xs text-red-600">
+          {{ submitError() }}
+        </div>
+      }
+
+      <div class="flex flex-col gap-1">
+        <textarea
+          [formField]="commentForm.body"
+          placeholder="Escribe tu comentario..."
+          rows="3"
+          class="post-comments__textarea"
+        ></textarea>
+        @if (commentForm.body().touched() && commentForm.body().errors().length) {
+          <span class="text-xs text-red-500">
+            {{ commentForm.body().errors()[0].message }}
+          </span>
+        }
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="isSubmitting()"
+        class="post-comments__submit-btn"
+      >
+        {{ isSubmitting() ? 'Publicando...' : 'Publicar comentario' }}
+      </button>
+
+    </form>
+  </div>
+
+</div>
