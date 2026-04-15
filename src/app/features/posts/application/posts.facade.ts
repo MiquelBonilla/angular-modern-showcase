@@ -152,12 +152,32 @@ export class PostsFacade {
       this.commentsLoading.set(true);
       try {
         const data = await this.repo.getCommentsPaged(postId, page, this.COMMENTS_LIMIT);
+        let addedCount = data.length;
+
         if (page === 1) {
           this.allComments.set(data);
         } else {
-          this.allComments.update((prev) => [...prev, ...data]);
+          this.allComments.update((prev) => {
+            // Filtramos para evitar meter comentarios que ya existen en el array
+            const uniqueData = data.filter(
+              (newComment) => !prev.some((existing) => existing.id === newComment.id)
+            );
+            addedCount = uniqueData.length;
+            return [...prev, ...uniqueData];
+          });
         }
-        this.hasMoreComments.set(data.length >= this.COMMENTS_LIMIT);
+
+        // Cortafuegos contra bucles infinitos:
+        // Si pedimos una página > 1 pero todos los datos eran repetidos (addedCount === 0),
+        // significa que el backend ya no tiene datos nuevos. Apagamos la paginación.
+        if (page > 1 && addedCount === 0) {
+          this.hasMoreComments.set(false);
+        } else {
+          this.hasMoreComments.set(data.length >= this.COMMENTS_LIMIT);
+        }
+      } catch (error) {
+        console.error('Error cargando comentarios:', error);
+        this.hasMoreComments.set(false);
       } finally {
         this.commentsLoading.set(false);
       }
@@ -188,6 +208,9 @@ export class PostsFacade {
   }
 
   isOwner(resourceUserId: number): boolean {
+    console.log(resourceUserId)
+    console.log(Number(this.authService.currentUser()?.id))
+    console.log(this.authService.currentUser()?.id === resourceUserId)
     return this.authService.currentUser()?.id === resourceUserId;
   }
 
@@ -226,19 +249,17 @@ export class PostsFacade {
   async createComment(body: string, postId: number): Promise<void> {
     const currentUser = this.authService.currentUser();
     if (!currentUser) throw new Error('Usuario no autenticado');
-    await this.repo.createComment({
+    const newComment = await this.repo.createComment({
       body,
       postId: Number(postId),
       userId: Number(currentUser.id),
       createdAt: new Date().toISOString(),
     });
-    this.allComments.set([]);
-    this.commentsPage.update(() => 1);
+    this.allComments.update((prev) => [...prev, newComment]);
   }
 
-  async deleteComment(commentId: number, postId: number): Promise<void> {
+  async deleteComment(commentId: number, _postId: number): Promise<void> {
     await this.repo.deleteComment(commentId);
-    this.allComments.set([]);
-    this.commentsPage.update(() => 1);
+    this.allComments.update((prev) => prev.filter((c) => c.id !== commentId));
   }
 }
