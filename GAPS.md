@@ -16,10 +16,11 @@ Audit date: 2026-04-16. All functional requirements DONE. Only quality/testing g
 - Scripts added: `format`, `format:check`
 - Formatted 81 files
 
-### 3. Husky + lint-staged — `[ ]`
-- Install `husky` + `lint-staged`
-- `pre-commit` hook → runs lint-staged (ESLint + Prettier on staged files)
-- Configure `lint-staged` in `package.json`
+### 3. Husky + lint-staged — `[x]` ✓ 2026-04-16
+- Installed `husky` + `lint-staged`
+- `.husky/pre-commit` → runs `npx lint-staged`
+- `lint-staged` config in `package.json`: ESLint + Prettier on `.ts/.html`, Prettier on `.css/.json`
+- `prepare` script auto-installs hooks on `npm install`
 
 ### 4. commitlint — `[ ]`
 - Install `@commitlint/cli` + `@commitlint/config-conventional`
