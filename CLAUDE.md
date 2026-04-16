@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Communication Style
 
-Use **caveman mode (full)** by default in every response. Activate via `/caveman` skill at session start. Never revert unless user says "stop caveman" or "normal mode".
+Use **caveman mode (ultra)** by default in every response. Activate via `/caveman` skill at session start. Never revert unless user says "stop caveman" or "normal mode".
 
 ## Commands
 
