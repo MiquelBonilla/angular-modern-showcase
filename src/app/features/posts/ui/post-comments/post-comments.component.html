@@ -1,7 +1,7 @@
-<div class="space-y-6">
+<div class="space-y-6" *transloco="let t">
 
   @if (facade.allCommentsWithAuthor().length === 0 && !facade.commentsLoading()) {
-    <p class="text-sm text-gray-400">Aún no hay comentarios. ¡Sé el primero!</p>
+    <p class="text-sm text-gray-400">{{ t('comments.empty') }}</p>
   } @else {
     <ul class="space-y-4">
       @for (comment of facade.allCommentsWithAuthor(); track comment.id) {
@@ -26,9 +26,9 @@
                 type="button"
                 (click)="onDeleteComment(comment.id)"
                 class="post-comments__delete-btn"
-                aria-label="Eliminar comentario"
+                [attr.aria-label]="t('comments.deleteAria')"
               >
-                Eliminar
+                {{ t('comments.delete') }}
               </button>
             }
           </div>
@@ -47,13 +47,13 @@
     }
 
     @if (facade.commentsLoading()) {
-      <app-loading-spinner message="Cargando más comentarios..." />
+      <app-loading-spinner [message]="t('comments.loadingMore')" />
     }
   }
 
   <div class="post-comments__form-wrapper">
     <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-500">
-      Añadir comentario
+      {{ t('comments.add') }}
     </h3>
 
     <form (submit)="onSubmitComment(); $event.preventDefault()" class="mt-3 space-y-3">
@@ -67,13 +67,13 @@
       <div class="flex flex-col gap-1">
         <textarea
           [formField]="commentForm.body"
-          placeholder="Escribe tu comentario..."
+          [placeholder]="t('comments.placeholder')"
           rows="3"
           class="post-comments__textarea"
         ></textarea>
         @if (commentForm.body().touched() && commentForm.body().errors().length) {
           <span class="text-xs text-red-500">
-            {{ commentForm.body().errors()[0].message }}
+            {{ t(commentForm.body().errors()[0].message ?? '') }}
           </span>
         }
       </div>
@@ -83,7 +83,7 @@
         [disabled]="isSubmitting()"
         class="post-comments__submit-btn"
       >
-        {{ isSubmitting() ? 'Publicando...' : 'Publicar comentario' }}
+        {{ isSubmitting() ? t('comments.publishing') : t('comments.publish') }}
       </button>
 
     </form>

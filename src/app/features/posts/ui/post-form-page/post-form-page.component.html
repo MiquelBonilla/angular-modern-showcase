@@ -1,93 +1,95 @@
-@if (pageState() === 'loading') {
-  <app-loading-spinner message="Cargando post..." />
-} @else if (pageState() === 'error') {
-  <app-error-state
-    message="No se pudo cargar el post."
-    (retryClicked)="retryLoad()"
-  />
-} @else if (pageState() === 'forbidden') {
-  <app-forbidden-state message="No tienes permiso para editar este post." />
-} @else {
-  <div class="mx-auto max-w-2xl space-y-6 px-4 py-6">
-    <h1 class="text-2xl font-bold text-gray-900">
-      {{ isEditMode() ? 'Editar post' : 'Nueva post' }}
-    </h1>
+<ng-container *transloco="let t">
+  @if (pageState() === 'loading') {
+    <app-loading-spinner [message]="t('posts.form.loading')" />
+  } @else if (pageState() === 'error') {
+    <app-error-state
+      [message]="t('posts.form.error')"
+      (retryClicked)="retryLoad()"
+    />
+  } @else if (pageState() === 'forbidden') {
+    <app-forbidden-state [message]="t('posts.form.forbidden')" />
+  } @else {
+    <div class="mx-auto max-w-2xl space-y-6 px-4 py-6">
+      <h1 class="text-2xl font-bold text-gray-900">
+        {{ isEditMode() ? t('posts.form.editTitle') : t('posts.form.newTitle') }}
+      </h1>
 
-    <form (submit)="onSubmit(); $event.preventDefault()" class="space-y-5">
+      <form (submit)="onSubmit(); $event.preventDefault()" class="space-y-5">
 
-      @if (submitError()) {
-        <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
-          {{ submitError() }}
-        </div>
-      }
-
-      <!-- Title -->
-      <div class="flex flex-col gap-1">
-        <label class="text-xs font-medium uppercase tracking-wide text-gray-500" for="post-title">
-          Título
-        </label>
-        <input
-          id="post-title"
-          [formField]="postForm.title"
-          type="text"
-          placeholder="Escribe un título..."
-          class="post-form-page__ctrl post-form-page__input"
-        />
-        @if (postForm.title().touched() && postForm.title().errors().length) {
-          <span class="block text-xs text-red-500">
-            {{ postForm.title().errors()[0].message }}
-          </span>
+        @if (submitError()) {
+          <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+            {{ submitError() }}
+          </div>
         }
-      </div>
 
-      <!-- Body -->
-      <div class="flex flex-col gap-1">
-        <label class="text-xs font-medium uppercase tracking-wide text-gray-500" for="post-body">
-          Contenido
-        </label>
-        <textarea
-          id="post-body"
-          [formField]="postForm.body"
-          placeholder="Escribe el contenido del post..."
-          class="post-form-page__ctrl post-form-page__textarea"
-        ></textarea>
-        @if (postForm.body().touched() && postForm.body().errors().length) {
-          <span class="block text-xs text-red-500">
-            {{ postForm.body().errors()[0].message }}
-          </span>
-        }
-      </div>
-
-      <!-- Tags -->
-      <div class="flex flex-col gap-1">
-        <label class="text-xs font-medium uppercase tracking-wide text-gray-500" for="post-tags">
-          Tags
-        </label>
-        <div class="relative flex items-center">
-          <span class="pointer-events-none absolute left-3 text-sm font-semibold text-gray-500"
-            aria-hidden="true">#</span>
+        <!-- Title -->
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-medium uppercase tracking-wide text-gray-500" for="post-title">
+            {{ t('posts.form.titleLabel') }}
+          </label>
           <input
-            id="post-tags"
-            [formField]="postForm.tagsInput"
+            id="post-title"
+            [formField]="postForm.title"
             type="text"
-            placeholder="angular, signals, performance"
-            class="post-form-page__ctrl post-form-page__tags-input"
+            [placeholder]="t('posts.form.titlePlaceholder')"
+            class="post-form-page__ctrl post-form-page__input"
           />
+          @if (postForm.title().touched() && postForm.title().errors().length) {
+            <span class="block text-xs text-red-500">
+              {{ t(postForm.title().errors()[0].message ?? '') }}
+            </span>
+          }
         </div>
-        <p class="text-xs text-gray-400">Separa los tags con comas. El símbolo # es opcional.</p>
-      </div>
 
-      <!-- Action bar -->
-      <div class="post-form-page__actions">
-        <p class="text-xs text-gray-400">Los campos Título y Contenido son obligatorios.</p>
-        <div class="flex items-center gap-3">
-          <a routerLink="/posts" class="text-sm font-medium text-gray-500 hover:text-gray-700">Cancelar</a>
-          <button type="submit" class="post-form-page__submit-btn">
-            {{ isEditMode() ? 'Guardar cambios' : 'Publicar' }}
-          </button>
+        <!-- Body -->
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-medium uppercase tracking-wide text-gray-500" for="post-body">
+            {{ t('posts.form.contentLabel') }}
+          </label>
+          <textarea
+            id="post-body"
+            [formField]="postForm.body"
+            [placeholder]="t('posts.form.contentPlaceholder')"
+            class="post-form-page__ctrl post-form-page__textarea"
+          ></textarea>
+          @if (postForm.body().touched() && postForm.body().errors().length) {
+            <span class="block text-xs text-red-500">
+              {{ t(postForm.body().errors()[0].message ?? '') }}
+            </span>
+          }
         </div>
-      </div>
 
-    </form>
-  </div>
-}
+        <!-- Tags -->
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-medium uppercase tracking-wide text-gray-500" for="post-tags">
+            {{ t('posts.form.tagsLabel') }}
+          </label>
+          <div class="relative flex items-center">
+            <span class="pointer-events-none absolute left-3 text-sm font-semibold text-gray-500"
+              aria-hidden="true">#</span>
+            <input
+              id="post-tags"
+              [formField]="postForm.tagsInput"
+              type="text"
+              [placeholder]="t('posts.form.tagsPlaceholder')"
+              class="post-form-page__ctrl post-form-page__tags-input"
+            />
+          </div>
+          <p class="text-xs text-gray-400">{{ t('posts.form.tagsHint') }}</p>
+        </div>
+
+        <!-- Action bar -->
+        <div class="post-form-page__actions">
+          <p class="text-xs text-gray-400">{{ t('posts.form.requiredHint') }}</p>
+          <div class="flex items-center gap-3">
+            <a routerLink="/posts" class="text-sm font-medium text-gray-500 hover:text-gray-700">{{ t('posts.form.cancel') }}</a>
+            <button type="submit" class="post-form-page__submit-btn">
+              {{ isEditMode() ? t('posts.form.saveChanges') : t('posts.form.publish') }}
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  }
+</ng-container>

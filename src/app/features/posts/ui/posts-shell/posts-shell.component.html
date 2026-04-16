@@ -1,17 +1,17 @@
-<div class="min-h-screen bg-gray-50">
+<div class="min-h-screen bg-gray-50" *transloco="let t">
   <!-- Header only for post list page -->
   <header class="sticky top-0 z-10 border-b border-gray-200 bg-white shadow-sm">
     <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
       <!-- Brand -->
-      <a routerLink="/posts" class="shrink-0 text-xl font-bold text-indigo-600 no-underline"
-        >TechPoC</a
-      >
+      <a routerLink="/posts" class="shrink-0 text-xl font-bold text-indigo-600 no-underline">{{
+        t('shell.title')
+      }}</a>
 
       <!-- Search -->
       <div class="flex-1" [class.invisible]="!showHeader()">
         <input
           type="search"
-          placeholder="Buscar posts"
+          [placeholder]="t('shell.search')"
           [value]="facade.searchQuery()"
           (input)="facade.setSearchQuery($any($event.target).value)"
           class="shell-search-input"
@@ -20,12 +20,22 @@
 
       <!-- Language toggle -->
       <div class="flex gap-1">
-        <button class="shell-lang-btn-active">ES</button>
-        <button class="shell-lang-btn">EN</button>
+        <button
+          (click)="setLang('es')"
+          [class]="activeLang() === 'es' ? 'shell-lang-btn-active' : 'shell-lang-btn'"
+        >
+          ES
+        </button>
+        <button
+          (click)="setLang('en')"
+          [class]="activeLang() === 'en' ? 'shell-lang-btn-active' : 'shell-lang-btn'"
+        >
+          EN
+        </button>
       </div>
 
       <!-- Logout -->
-      <button (click)="facade.logout()" class="shell-logout-btn">Salir</button>
+      <button (click)="facade.logout()" class="shell-logout-btn">{{ t('shell.logout') }}</button>
     </div>
   </header>
 
