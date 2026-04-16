@@ -251,6 +251,11 @@ export class PostsFacade {
     this.allComments.update((prev) => [...prev, newComment]);
   }
 
+  async updateComment(commentId: number, body: string): Promise<void> {
+    const updated = await this.repo.updateComment(commentId, body);
+    this.allComments.update((prev) => prev.map((c) => (c.id === commentId ? updated : c)));
+  }
+
   async deleteComment(commentId: number, _postId: number): Promise<void> {
     await this.repo.deleteComment(commentId);
     this.allComments.update((prev) => prev.filter((c) => c.id !== commentId));

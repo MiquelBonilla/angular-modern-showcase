@@ -22,17 +22,62 @@
               <span class="text-sm font-medium text-gray-700">{{ comment.author.name }}</span>
             </div>
             @if (facade.isOwner(comment.userId)) {
-              <button
-                type="button"
-                (click)="onDeleteComment(comment.id)"
-                class="post-comments__delete-btn"
-                [attr.aria-label]="t('comments.deleteAria')"
-              >
-                {{ t('comments.delete') }}
-              </button>
+              <div class="flex items-center gap-1">
+                @if (editingCommentId() === comment.id) {
+                  <button
+                    type="button"
+                    (click)="onSaveEdit(comment.id)"
+                    [disabled]="isEditSubmitting()"
+                    class="post-comments__save-btn"
+                    [attr.aria-label]="t('comments.saveAria')"
+                  >
+                    {{ t('comments.saveChanges') }}
+                  </button>
+                  <button
+                    type="button"
+                    (click)="onCancelEdit()"
+                    class="post-comments__cancel-btn"
+                    [attr.aria-label]="t('comments.cancelEditAria')"
+                  >
+                    {{ t('comments.cancelEdit') }}
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    (click)="onStartEdit(comment)"
+                    class="post-comments__edit-btn"
+                    [attr.aria-label]="t('comments.editAria')"
+                  >
+                    {{ t('comments.edit') }}
+                  </button>
+                  <button
+                    type="button"
+                    (click)="onDeleteComment(comment.id)"
+                    class="post-comments__delete-btn"
+                    [attr.aria-label]="t('comments.deleteAria')"
+                  >
+                    {{ t('comments.delete') }}
+                  </button>
+                }
+              </div>
             }
           </div>
-          <p class="mt-2 text-sm leading-relaxed text-gray-600">{{ comment.body }}</p>
+          @if (editingCommentId() === comment.id) {
+            @if (editError()) {
+              <div class="mt-2 rounded-lg bg-red-50 px-3 py-1 text-xs text-red-600">
+                {{ editError() }}
+              </div>
+            }
+            <textarea
+              [value]="editBody()"
+              (input)="editBody.set($any($event.target).value)"
+              [placeholder]="t('comments.editPlaceholder')"
+              rows="3"
+              class="post-comments__edit-textarea"
+            ></textarea>
+          } @else {
+            <p class="mt-2 text-sm leading-relaxed text-gray-600">{{ comment.body }}</p>
+          }
           @if (comment.createdAt) {
             <time class="mt-1 block text-xs text-gray-400" [dateTime]="comment.createdAt">
               {{ comment.createdAt | date: 'dd MMM yyyy, HH:mm' }}

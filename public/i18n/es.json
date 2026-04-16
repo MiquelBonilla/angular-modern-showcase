@@ -75,6 +75,13 @@
     "empty": "Aún no hay comentarios. ¡Sé el primero!",
     "deleteAria": "Eliminar comentario",
     "delete": "Eliminar",
+    "editAria": "Editar comentario",
+    "edit": "Editar",
+    "saveChanges": "Guardar cambios",
+    "saveAria": "Guardar cambios",
+    "cancelEdit": "Cancelar",
+    "cancelEditAria": "Cancelar edición",
+    "editPlaceholder": "Edita tu comentario...",
     "loadingMore": "Cargando más comentarios...",
     "add": "Añadir comentario",
     "placeholder": "Escribe tu comentario...",
@@ -83,7 +90,8 @@
     "errors": {
       "empty": "El comentario no puede estar vacío",
       "minLength": "El comentario debe tener al menos 5 caracteres",
-      "publishFailed": "Error al publicar el comentario"
+      "publishFailed": "Error al publicar el comentario",
+      "editFailed": "Error al guardar el comentario"
     }
   },
   "paginator": {
