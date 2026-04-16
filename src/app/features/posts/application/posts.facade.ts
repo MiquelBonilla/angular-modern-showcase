@@ -4,7 +4,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import type { User } from '../../login/domain/login.model';
 import { USER_REPOSITORY } from '../../login/domain/user.repository';
 import { POST_REPOSITORY } from '../domain/post.repository';
-import type { Post, PostWithAuthor, PostsPage } from '../domain/post.model';
+import type { Post, PostWithAuthor } from '../domain/post.model';
 
 @Injectable({ providedIn: 'root' })
 export class PostsFacade {

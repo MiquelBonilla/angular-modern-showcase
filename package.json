@@ -8,7 +8,11 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:angular-modern-showcase": "node dist/angular-modern-showcase/server/server.mjs",
-    "mock:api": "json-server mock-api/db.json --port 3000 --middlewares mock-api/middlewares.js"
+    "mock:api": "json-server mock-api/db.json --port 3000 --middlewares mock-api/middlewares.js",
+    "lint": "eslint src --ext .ts,.html",
+    "lint:fix": "eslint src --ext .ts,.html --fix",
+    "format": "prettier --write \"src/**/*.{ts,html,css,json}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,css,json}\""
   },
   "prettier": {
     "printWidth": 100,
@@ -39,17 +43,25 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
+    "@angular-eslint/eslint-plugin": "^21.3.1",
+    "@angular-eslint/eslint-plugin-template": "^21.3.1",
+    "@angular-eslint/template-parser": "^21.3.1",
     "@angular/build": "^21.0.2",
     "@angular/cli": "^21.0.2",
     "@angular/compiler-cli": "^21.0.0",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/express": "^5.0.1",
     "@types/node": "^20.17.19",
+    "eslint": "^10.2.0",
+    "husky": "^9.1.7",
     "jsdom": "^27.1.0",
     "json-server": "^0.17.4",
+    "lint-staged": "^16.4.0",
     "postcss": "^8.5.3",
+    "prettier": "^3.8.3",
     "tailwindcss": "^4.1.12",
     "typescript": "~5.9.2",
+    "typescript-eslint": "^8.58.2",
     "vitest": "^4.0.8"
   }
 }

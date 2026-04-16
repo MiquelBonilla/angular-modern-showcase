@@ -1,4 +1,12 @@
-import { Injectable, computed, effect, inject, linkedSignal, resource, signal } from '@angular/core';
+import {
+  Injectable,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  resource,
+  signal,
+} from '@angular/core';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { User } from '../../login/domain/login.model';
 import { USER_REPOSITORY } from '../../login/domain/user.repository';
@@ -37,9 +45,7 @@ export class CommentsFacade {
   readonly commentsLoading = computed(() => this.commentsPageResource.isLoading());
 
   readonly allCommentsWithAuthor = computed<CommentWithAuthor[]>(() => {
-    const userMap = new Map<number, User>(
-      (this.usersResource.value() ?? []).map((u) => [u.id, u]),
-    );
+    const userMap = new Map<number, User>((this.usersResource.value() ?? []).map((u) => [u.id, u]));
     return this.allComments().map((c) => ({
       ...c,
       author: {

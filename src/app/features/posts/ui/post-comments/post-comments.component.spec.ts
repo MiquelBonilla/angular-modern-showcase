@@ -139,8 +139,9 @@ describe('PostCommentsComponent', () => {
       allCommentsWithAuthor.set([makeComment(42, 1)]);
       const fixture = await setup(1);
       await renderDeferredList(fixture);
-      const deleteBtn: HTMLButtonElement =
-        fixture.nativeElement.querySelector('.post-comments__delete-btn');
+      const deleteBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+        '.post-comments__delete-btn',
+      );
       deleteBtn.click();
       await fixture.whenStable();
       expect(facadeStub.deleteComment).toHaveBeenCalledWith(42, 1);

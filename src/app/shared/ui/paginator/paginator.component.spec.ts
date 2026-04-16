@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
 import { PaginatorComponent } from './paginator.component';
 
 describe('PaginatorComponent', () => {
