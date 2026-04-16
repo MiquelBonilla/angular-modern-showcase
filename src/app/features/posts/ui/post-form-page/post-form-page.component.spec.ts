@@ -7,6 +7,7 @@ import { signal } from '@angular/core';
 import { PostFormPageComponent } from './post-form-page.component';
 import { PostsFacade } from '../../application/posts.facade';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { translocoTestingModule } from '../../../../../test-helpers';
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -42,7 +43,7 @@ function makeActivatedRoute(params: Record<string, string> = {}) {
 async function setup(params: Record<string, string> = {}) {
   const route = makeActivatedRoute(params);
   await TestBed.configureTestingModule({
-    imports: [PostFormPageComponent],
+    imports: [PostFormPageComponent, translocoTestingModule()],
     providers: [
       provideRouter([]),
       { provide: ActivatedRoute, useValue: route },
@@ -104,8 +105,12 @@ describe('PostFormPageComponent', () => {
 
     it('should render the # prefix inside the tags wrapper', async () => {
       const fixture = await setup();
-      const prefix = fixture.nativeElement.querySelector('.post-form-page__tags-prefix');
-      expect(prefix?.textContent?.trim()).toBe('#');
+      // The # prefix is a plain <span> next to the tags input
+      const spans: NodeListOf<HTMLSpanElement> = fixture.nativeElement.querySelectorAll(
+        'div.relative span[aria-hidden="true"]',
+      );
+      const prefixSpan = Array.from(spans).find((s) => s.textContent?.trim() === '#');
+      expect(prefixSpan).toBeTruthy();
     });
 
     it('should render Publicar as the submit button label', async () => {
@@ -298,15 +303,17 @@ describe('PostFormPageComponent', () => {
       });
     });
 
-    it('should ignore stale selectedPost with different id', async () => {
+    it('should NOT pre-populate form when selectedPost has a different id (stale)', async () => {
       const fixture = await setup({ id: '5' });
       // Post with different id (stale from previous page)
       selectedPost.set({ id: 3, userId: 1, title: 'Stale', body: 'Stale body', tags: [] });
       fixture.detectChanges();
       await fixture.whenStable();
 
-      // pageState should stay 'loading' — stale post ignored
-      expect(fixture.componentInstance.pageState()).toBe('loading');
+      // Form model should remain empty — stale post data ignored by the populate effect
+      const model = (fixture.componentInstance as any).model();
+      expect(model.title).toBe('');
+      expect(model.body).toBe('');
     });
 
     it('should set submitError when updatePost throws', async () => {
