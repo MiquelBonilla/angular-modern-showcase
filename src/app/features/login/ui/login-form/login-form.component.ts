@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { form, FormField, submit, required } from '@angular/forms/signals';
 import type { Credentials } from '../../domain/login.model';
 
 @Component({
   selector: 'app-login-form',
-  imports: [FormField],
+  imports: [FormField, TranslocoDirective],
   templateUrl: './login-form.component.html',
   styleUrl: './login-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,8 +18,8 @@ export class LoginFormComponent {
   readonly model = signal({ name: '', password: '' });
 
   readonly loginForm = form(this.model, (s) => {
-    required(s.name, { message: 'El nombre es requerido' });
-    required(s.password, { message: 'La contraseña es requerida' });
+    required(s.name, { message: 'login.errors.usernameRequired' });
+    required(s.password, { message: 'login.errors.passwordRequired' });
   });
 
   onFormSubmit(): void {

@@ -1,4 +1,4 @@
-<form (submit)="onFormSubmit(); $event.preventDefault()" class="space-y-5">
+<form *transloco="let t" (submit)="onFormSubmit(); $event.preventDefault()" class="space-y-5">
   @if (error()) {
     <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
       {{ error() }}
@@ -7,7 +7,7 @@
 
   <!-- Username -->
   <label class="block">
-    <span class="mb-1 block text-sm font-medium text-gray-700">Usuario</span>
+    <span class="mb-1 block text-sm font-medium text-gray-700">{{ t('login.username.label') }}</span>
     <div class="relative">
       <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-400">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -19,20 +19,20 @@
       <input
         [formField]="loginForm.name"
         type="text"
-        placeholder="Tu nombre de usuario"
+        [placeholder]="t('login.username.placeholder')"
         class="form-input"
       />
     </div>
     @if (loginForm.name().touched() && loginForm.name().errors().length) {
       <span class="mt-1 block text-xs text-red-500">
-        {{ loginForm.name().errors()[0].message }}
+        {{ t(loginForm.name().errors()[0].message ?? '') }}
       </span>
     }
   </label>
 
   <!-- Password -->
   <label class="block">
-    <span class="mb-1 block text-sm font-medium text-gray-700">Contraseña</span>
+    <span class="mb-1 block text-sm font-medium text-gray-700">{{ t('login.password.label') }}</span>
     <div class="relative">
       <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-400">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -44,20 +44,20 @@
       <input
         [formField]="loginForm.password"
         type="password"
-        placeholder="Tu contraseña"
+        [placeholder]="t('login.password.placeholder')"
         class="form-input"
       />
     </div>
     @if (loginForm.password().touched() && loginForm.password().errors().length) {
       <span class="mt-1 block text-xs text-red-500">
-        {{ loginForm.password().errors()[0].message }}
+        {{ t(loginForm.password().errors()[0].message ?? '') }}
       </span>
     }
   </label>
 
   <!-- Submit -->
   <button type="submit" [disabled]="isLoading()" class="form-submit-btn">
-    <span>Acceder</span>
+    <span>{{ t('login.submit') }}</span>
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
       stroke-width="2" stroke="currentColor" class="size-4">
       <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
