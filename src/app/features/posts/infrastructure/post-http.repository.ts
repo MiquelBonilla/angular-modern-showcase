@@ -1,11 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type { User } from '../../login/domain/login.model';
 import type { UserDto } from '../../login/infrastructure/user.dto';
 import { mapUserDtoToUser } from '../../login/infrastructure/user.mapper';
-import type { Comment, Post } from '../domain/post.model';
+import type { Comment, Post, PostsPage, PostsPageParams } from '../domain/post.model';
 import type { IPostRepository } from '../domain/post.repository';
 import { createHttpResourceList } from '../../../shared/http/http-resource.helpers';
 import type { CommentDto, PostDto } from './post.dto';
@@ -24,6 +24,26 @@ export class PostHttpRepository implements IPostRepository {
     () => `${environment.apiUrl}/users`,
     { map: mapUserDtoToUser },
   );
+
+  async getPostsPage(params: PostsPageParams): Promise<PostsPage> {
+    let httpParams = new HttpParams()
+      .set('_page', params.page)
+      .set('_limit', params.limit);
+
+    if (params.userId != null) httpParams = httpParams.set('userId', params.userId);
+    if (params.tag) httpParams = httpParams.set('tags_like', params.tag);
+    if (params.query) httpParams = httpParams.set('q', params.query);
+
+    const response = await firstValueFrom(
+      this.http.get<PostDto[]>(`${environment.apiUrl}/posts`, {
+        params: httpParams,
+        observe: 'response',
+      }),
+    );
+    const total = Number(response.headers.get('X-Total-Count') ?? 0);
+    const posts = (response.body ?? []).map(mapPostDtoToPost);
+    return { posts, total };
+  }
 
   async getAll(): Promise<Post[]> {
     return firstValueFrom(this.http.get<Post[]>(`${environment.apiUrl}/posts`));

@@ -15,6 +15,19 @@ export interface PostWithAuthor extends Post {
   };
 }
 
+export interface PostsPageParams {
+  page: number;
+  limit: number;
+  userId?: number;
+  tag?: string;
+  query?: string;
+}
+
+export interface PostsPage {
+  posts: Post[];
+  total: number;
+}
+
 export interface Comment {
   id: number;
   postId: number;

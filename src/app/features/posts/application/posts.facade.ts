@@ -1,9 +1,9 @@
-import { Injectable, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, linkedSignal, resource, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { User } from '../../login/domain/login.model';
 import { POST_REPOSITORY } from '../domain/post.repository';
-import type { Comment, CommentWithAuthor, Post, PostWithAuthor } from '../domain/post.model';
+import type { Comment, CommentWithAuthor, Post, PostWithAuthor, PostsPage, PostsPageParams } from '../domain/post.model';
 
 @Injectable({ providedIn: 'root' })
 export class PostsFacade {
@@ -12,7 +12,7 @@ export class PostsFacade {
   private readonly router = inject(Router);
 
   // ── Raw data via httpResource (owned by infrastructure) ──────────────────────
-  private readonly postsResource = this.repo.postsResource;
+  private readonly postsResource = this.repo.postsResource; // all posts — for filter options only
   private readonly usersResource = this.repo.usersResource;
 
   // ── Filter signals ───────────────────────────────────────────────────────────
@@ -30,9 +30,21 @@ export class PostsFacade {
 
   readonly pageSize = 6;
 
-  // ── Derived: posts enriched with author data ─────────────────────────────────
-  private readonly allPostsWithAuthor = computed<PostWithAuthor[]>(() => {
-    const posts = this.postsResource.value() ?? [];
+  // ── Server-side paged resource ───────────────────────────────────────────────
+  private readonly postsPageResource = resource<PostsPage, PostsPageParams>({
+    params: () => ({
+      page: this.currentPage(),
+      limit: this.pageSize,
+      userId: this.authorFilter() ?? undefined,
+      tag: this.tagFilter() ?? undefined,
+      query: this.searchQuery() || undefined,
+    }),
+    loader: ({ params }) => this.repo.getPostsPage(params),
+  });
+
+  // ── Derived: paginated posts enriched with author data ───────────────────────
+  readonly paginatedPosts = computed<PostWithAuthor[]>(() => {
+    const posts = this.postsPageResource.value()?.posts ?? [];
     const users = this.usersResource.value() ?? [];
     const userMap = new Map<number, User>(users.map((u) => [u.id, u]));
     return posts.map((p) => ({
@@ -45,34 +57,12 @@ export class PostsFacade {
     }));
   });
 
-  // ── Derived: filtered posts ──────────────────────────────────────────────────
-  readonly filteredPosts = computed<PostWithAuthor[]>(() => {
-    const query = this.searchQuery().toLowerCase().trim();
-    const author = this.authorFilter();
-    const tag = this.tagFilter();
-
-    return this.allPostsWithAuthor().filter((p) => {
-      const matchesQuery =
-        !query ||
-        p.title.toLowerCase().includes(query) ||
-        p.body.toLowerCase().includes(query);
-      const matchesAuthor = author === null || p.userId === author;
-      const matchesTag = !tag || p.tags?.includes(tag);
-      return matchesQuery && matchesAuthor && matchesTag;
-    });
-  });
-
   // ── Derived: pagination ──────────────────────────────────────────────────────
-  readonly totalFiltered = computed(() => this.filteredPosts().length);
+  readonly totalFiltered = computed(() => this.postsPageResource.value()?.total ?? 0);
 
   readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.totalFiltered() / this.pageSize)),
   );
-
-  readonly paginatedPosts = computed<PostWithAuthor[]>(() => {
-    const start = (this.currentPage() - 1) * this.pageSize;
-    return this.filteredPosts().slice(start, start + this.pageSize);
-  });
 
   readonly shownCount = computed(() =>
     Math.min(this.currentPage() * this.pageSize, this.totalFiltered()),
@@ -80,7 +70,7 @@ export class PostsFacade {
 
   // ── Derived: filter options ──────────────────────────────────────────────────
   readonly availableTags = computed<string[]>(() => {
-    const all = this.allPostsWithAuthor().flatMap((p) => p.tags ?? []);
+    const all = (this.postsResource.value() ?? []).flatMap((p) => p.tags ?? []);
     return [...new Set(all)].sort();
   });
 
@@ -88,11 +78,11 @@ export class PostsFacade {
 
   // ── Loading / error ──────────────────────────────────────────────────────────
   readonly isLoading = computed(
-    () => this.postsResource.isLoading() || this.usersResource.isLoading(),
+    () => this.postsPageResource.isLoading() || this.usersResource.isLoading(),
   );
 
   readonly error = computed<string | null>(() => {
-    if (this.postsResource.error()) return 'No se pudieron cargar los posts';
+    if (this.postsPageResource.error()) return 'No se pudieron cargar los posts';
     if (this.usersResource.error()) return 'No se pudieron cargar los usuarios';
     return null;
   });
@@ -227,16 +217,19 @@ export class PostsFacade {
 
   async createPost(post: Omit<Post, 'id'>): Promise<void> {
     await this.repo.create(post);
+    this.postsPageResource.reload();
     this.postsResource.reload();
   }
 
   async updatePost(id: number, post: Partial<Post>): Promise<void> {
     await this.repo.update(id, post);
+    this.postsPageResource.reload();
     this.postsResource.reload();
   }
 
   async deletePost(id: number): Promise<void> {
     await this.repo.delete(id);
+    this.postsPageResource.reload();
     this.postsResource.reload();
   }
 
