@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { LoadingSpinnerComponent } from '../../../../shared/ui/loading-spinner/loading-spinner.component';
@@ -16,6 +17,7 @@ import { PostCardComponent } from '../post-card/post-card.component';
     LoadingSpinnerComponent,
     EmptyStateComponent,
     ErrorStateComponent,
+    TranslocoDirective,
   ],
   templateUrl: './post-list-page.component.html',
   styleUrl: './post-list-page.component.css',

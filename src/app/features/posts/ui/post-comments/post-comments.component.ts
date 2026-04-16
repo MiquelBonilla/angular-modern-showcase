@@ -10,19 +10,21 @@ import {
   signal,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { form, FormField, submit, required, minLength } from '@angular/forms/signals';
 import { LoadingSpinnerComponent } from '../../../../shared/ui/loading-spinner/loading-spinner.component';
 import { PostsFacade } from '../../application/posts.facade';
 
 @Component({
   selector: 'app-post-comments',
-  imports: [FormField, DatePipe, LoadingSpinnerComponent],
+  imports: [FormField, DatePipe, LoadingSpinnerComponent, TranslocoDirective],
   templateUrl: './post-comments.component.html',
   styleUrl: './post-comments.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PostCommentsComponent implements OnDestroy {
   protected readonly facade = inject(PostsFacade);
+  private readonly translocoService = inject(TranslocoService);
 
   readonly postId = input.required<number>();
 
@@ -41,8 +43,8 @@ export class PostCommentsComponent implements OnDestroy {
   private readonly commentModel = signal({ body: '' });
 
   readonly commentForm = form(this.commentModel, (s) => {
-    required(s.body, { message: 'El comentario no puede estar vacío' });
-    minLength(s.body, 5, { message: 'El comentario debe tener al menos 5 caracteres' });
+    required(s.body, { message: 'comments.errors.empty' });
+    minLength(s.body, 5, { message: 'comments.errors.minLength' });
   });
 
   // ── IntersectionObserver ─────────────────────────────────────────────────────
@@ -89,7 +91,7 @@ private setupObserver(): void {
         this.commentForm().reset();
       } catch (err) {
         this.submitError.set(
-          err instanceof Error ? err.message : 'Error al publicar el comentario',
+          err instanceof Error ? err.message : this.translocoService.translate('comments.errors.publishFailed'),
         );
       } finally {
         this.isSubmitting.set(false);
