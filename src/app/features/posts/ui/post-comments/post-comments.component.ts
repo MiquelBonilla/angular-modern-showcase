@@ -13,8 +13,8 @@ import { DatePipe } from '@angular/common';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { form, FormField, submit, required, minLength } from '@angular/forms/signals';
 import { LoadingSpinnerComponent } from '../../../../shared/ui/loading-spinner/loading-spinner.component';
-import { PostsFacade } from '../../application/posts.facade';
-import type { CommentWithAuthor } from '../../domain/post.model';
+import { CommentsFacade } from '../../application/comments.facade';
+import type { CommentWithAuthor } from '../../domain/comment.model';
 
 @Component({
   selector: 'app-post-comments',
@@ -24,7 +24,7 @@ import type { CommentWithAuthor } from '../../domain/post.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PostCommentsComponent implements OnDestroy {
-  protected readonly facade = inject(PostsFacade);
+  protected readonly facade = inject(CommentsFacade);
   private readonly translocoService = inject(TranslocoService);
 
   readonly postId = input.required<number>();

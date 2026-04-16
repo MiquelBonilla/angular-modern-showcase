@@ -1,52 +1,59 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
+import type { ResourceRef } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { httpResource } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
-import type { User } from '../../login/domain/login.model';
-import type { UserDto } from '../../login/infrastructure/user.dto';
-import { mapUserDtoToUser } from '../../login/infrastructure/user.mapper';
-import type { Comment, Post, PostsPage, PostsPageParams } from '../domain/post.model';
+import type { Post, PostsPage, PostsPageParams } from '../domain/post.model';
 import type { IPostRepository } from '../domain/post.repository';
-import { createHttpResourceList } from '../../../shared/http/http-resource.helpers';
-import type { CommentDto, PostDto } from './post.dto';
-import { mapCommentDtoToComment, mapPostDtoToPost } from './post.mapper';
+import type { PostDto } from './post.dto';
+import { mapPostDtoToPost } from './post.mapper';
 
 @Injectable()
 export class PostHttpRepository implements IPostRepository {
   private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
 
-  readonly postsResource = createHttpResourceList<PostDto, Post>(
+  readonly tagsResource = httpResource<string[]>(
     () => `${environment.apiUrl}/posts`,
-    { map: mapPostDtoToPost },
+    {
+      defaultValue: [],
+      parse: (data: unknown): string[] => {
+        if (!Array.isArray(data)) return [];
+        const all = (data as PostDto[]).flatMap((p) => p.tags ?? []);
+        return [...new Set(all)].sort();
+      },
+    },
   );
 
-  readonly usersResource = createHttpResourceList<UserDto, User>(
-    () => `${environment.apiUrl}/users`,
-    { map: mapUserDtoToUser },
-  );
+  createPostsPageResource(params: () => PostsPageParams): ResourceRef<PostsPage> {
+    return rxResource<PostsPage, PostsPageParams>({
+      injector: this.injector,
+      defaultValue: { posts: [], total: 0 },
+      params,
+      stream: ({ params: p }) => {
+        let httpParams = new HttpParams()
+          .set('_page', p.page)
+          .set('_limit', p.limit);
 
-  async getPostsPage(params: PostsPageParams): Promise<PostsPage> {
-    let httpParams = new HttpParams()
-      .set('_page', params.page)
-      .set('_limit', params.limit);
+        if (p.userId != null) httpParams = httpParams.set('userId', p.userId);
+        if (p.tag) httpParams = httpParams.set('tags_like', p.tag);
+        if (p.query) httpParams = httpParams.set('q', p.query);
 
-    if (params.userId != null) httpParams = httpParams.set('userId', params.userId);
-    if (params.tag) httpParams = httpParams.set('tags_like', params.tag);
-    if (params.query) httpParams = httpParams.set('q', params.query);
-
-    const response = await firstValueFrom(
-      this.http.get<PostDto[]>(`${environment.apiUrl}/posts`, {
-        params: httpParams,
-        observe: 'response',
-      }),
-    );
-    const total = Number(response.headers.get('X-Total-Count') ?? 0);
-    const posts = (response.body ?? []).map(mapPostDtoToPost);
-    return { posts, total };
-  }
-
-  async getAll(): Promise<Post[]> {
-    return firstValueFrom(this.http.get<Post[]>(`${environment.apiUrl}/posts`));
+        return this.http
+          .get<PostDto[]>(`${environment.apiUrl}/posts`, {
+            params: httpParams,
+            observe: 'response',
+          })
+          .pipe(
+            map((response) => ({
+              posts: (response.body ?? []).map(mapPostDtoToPost),
+              total: Number(response.headers.get('X-Total-Count') ?? 0),
+            })),
+          );
+      },
+    });
   }
 
   async getById(id: number): Promise<Post> {
@@ -63,39 +70,5 @@ export class PostHttpRepository implements IPostRepository {
 
   async delete(id: number): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`${environment.apiUrl}/posts/${id}`));
-  }
-
-  async getCommentsPaged(postId: number, page: number, limit: number): Promise<Comment[]> {
-    const dtos = await firstValueFrom(
-      this.http.get<CommentDto[]>(
-        `${environment.apiUrl}/comments`,
-        { params: { postId, _page: page, _limit: limit } },
-      ),
-    );
-    return (dtos ?? []).map(mapCommentDtoToComment);
-  }
-
-  async createComment(comment: Omit<Comment, 'id'>): Promise<Comment> {
-    const dto = await firstValueFrom(
-      this.http.post<CommentDto>(`${environment.apiUrl}/comments`, comment),
-    );
-    return mapCommentDtoToComment(dto);
-  }
-
-  async updateComment(commentId: number, body: string): Promise<Comment> {
-    const dto = await firstValueFrom(
-      this.http.patch<CommentDto>(`${environment.apiUrl}/comments/${commentId}`, { body }),
-    );
-    return mapCommentDtoToComment(dto);
-  }
-
-  async deleteComment(commentId: number): Promise<void> {
-    return firstValueFrom(
-      this.http.delete<void>(`${environment.apiUrl}/comments/${commentId}`),
-    );
-  }
-
-  async getUsers(): Promise<User[]> {
-    return firstValueFrom(this.http.get<User[]>(`${environment.apiUrl}/users`));
   }
 }
