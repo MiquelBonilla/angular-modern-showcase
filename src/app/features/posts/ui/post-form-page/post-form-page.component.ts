@@ -41,7 +41,15 @@ export class PostFormPageComponent {
   readonly postId = computed(() => Number(this.routeId()));
 
   // ── Page state ───────────────────────────────────────────────────────────────
-  readonly pageState = signal<PageState>('ready');
+  readonly pageState = computed<PageState>(() => {
+    if (!this.isEditMode()) return 'ready';
+    if (this.facade.selectedPostLoading()) return 'loading';
+    if (this.facade.selectedPostError()) return 'error';
+    const post = this.facade.selectedPost();
+    if (!post) return 'loading';
+    if (!this.facade.isOwner(post.userId)) return 'forbidden';
+    return 'ready';
+  });
   readonly submitError = signal<string | null>(null);
 
   // ── Signal Form ──────────────────────────────────────────────────────────────
@@ -60,7 +68,7 @@ export class PostFormPageComponent {
     // Trigger post load when entering edit mode
     effect(() => {
       if (!this.isEditMode()) return;
-      this.retryLoad();
+      this.facade.setSelectedPostId(this.postId());
     });
 
     // Populate form once selectedPost arrives; guard against stale data from
@@ -69,24 +77,18 @@ export class PostFormPageComponent {
       const post = this.facade.selectedPost();
       if (!this.isEditMode() || !post) return;
       if (post.id !== this.postId()) return;
-
-      if (!this.facade.isOwner(post.userId)) {
-        this.pageState.set('forbidden');
-        return;
-      }
+      if (!this.facade.isOwner(post.userId)) return;
 
       this.model.set({
         title: post.title,
         body: post.body,
         tagsInput: (post.tags ?? []).join(', '),
       });
-      this.pageState.set('ready');
     });
   }
 
   protected retryLoad(): void {
-    this.pageState.set('loading');
-    this.facade.loadPost(this.postId()).catch(() => this.pageState.set('error'));
+    this.facade.reloadSelectedPost();
   }
 
   protected onSubmit(): void {

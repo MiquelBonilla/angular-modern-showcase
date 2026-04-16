@@ -29,7 +29,9 @@
       "Bash(git stash:*)",
       "Bash(npm test:*)",
       "Bash(git push:*)",
-      "Bash(xargs grep:*)"
+      "Bash(xargs grep:*)",
+      "Bash(npx vitest:*)",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); t=d['projects']['angular-modern-showcase']['architect']['test']; print\\(json.dumps\\(t, indent=2\\)\\)\")"
     ]
   }
 }

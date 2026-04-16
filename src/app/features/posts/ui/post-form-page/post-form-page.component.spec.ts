@@ -17,11 +17,16 @@ function makeParamMap(params: Record<string, string>) {
 // ── Stubs ──────────────────────────────────────────────────────────────────────
 
 const selectedPost = signal<any>(null);
+const selectedPostLoading = signal(false);
+const selectedPostError = signal<unknown>(undefined);
 const currentUser = signal<any>({ id: 1, name: 'alice', password: '' });
 
 const facadeStub = {
   selectedPost,
-  loadPost: vi.fn().mockResolvedValue(undefined),
+  selectedPostLoading,
+  selectedPostError,
+  setSelectedPostId: vi.fn(),
+  reloadSelectedPost: vi.fn(),
   createPost: vi.fn().mockResolvedValue(undefined),
   updatePost: vi.fn().mockResolvedValue(undefined),
   isOwner: vi.fn().mockReturnValue(true),
@@ -58,9 +63,10 @@ describe('PostFormPageComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     selectedPost.set(null);
+    selectedPostLoading.set(false);
+    selectedPostError.set(undefined);
     currentUser.set({ id: 1, name: 'alice', password: '' });
     facadeStub.isOwner.mockReturnValue(true);
-    facadeStub.loadPost.mockResolvedValue(undefined);
     facadeStub.createPost.mockResolvedValue(undefined);
     facadeStub.updatePost.mockResolvedValue(undefined);
   });
@@ -84,9 +90,9 @@ describe('PostFormPageComponent', () => {
       expect(h1.textContent?.trim()).toBe('Nueva post');
     });
 
-    it('should NOT call facade.loadPost on init', async () => {
+    it('should NOT call facade.setSelectedPostId on init in create mode', async () => {
       await setup();
-      expect(facadeStub.loadPost).not.toHaveBeenCalled();
+      expect(facadeStub.setSelectedPostId).not.toHaveBeenCalled();
     });
 
     it('should render title, body, and tags inputs', async () => {
@@ -200,14 +206,14 @@ describe('PostFormPageComponent', () => {
   });
 
   describe('edit mode (/posts/:id/edit)', () => {
-    it('should start in "loading" pageState when route has id param', async () => {
+    it('should start in "loading" pageState when route has id param and post not loaded', async () => {
       const fixture = await setup({ id: '5' });
       expect(fixture.componentInstance.pageState()).toBe('loading');
     });
 
-    it('should call facade.loadPost with the numeric id from the route', async () => {
+    it('should call facade.setSelectedPostId with the numeric id from the route', async () => {
       await setup({ id: '5' });
-      expect(facadeStub.loadPost).toHaveBeenCalledWith(5);
+      expect(facadeStub.setSelectedPostId).toHaveBeenCalledWith(5);
     });
 
     it('should render "Editar post" as the page title once ready', async () => {
@@ -243,8 +249,8 @@ describe('PostFormPageComponent', () => {
       expect(fixture.componentInstance.pageState()).toBe('forbidden');
     });
 
-    it('should set pageState to "error" when loadPost rejects', async () => {
-      facadeStub.loadPost.mockRejectedValue(new Error('Not found'));
+    it('should set pageState to "error" when selectedPostError is set', async () => {
+      selectedPostError.set(new Error('Not found'));
       const fixture = await setup({ id: '99' });
       await fixture.whenStable();
 

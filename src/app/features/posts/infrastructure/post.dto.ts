@@ -7,9 +7,3 @@ export interface PostDto {
   createdAt?: string;
 }
 
-export interface CommentDto {
-  id: string;
-  postId: string;
-  userId: string;
-  body: string;
-}
