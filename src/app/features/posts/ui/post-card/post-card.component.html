@@ -1,6 +1,6 @@
 <article class="post-card">
   <!-- Clickable zone: navigates to detail -->
-  <a [routerLink]="['/posts', post().id]" class="flex flex-col gap-3 no-underline">
+  <a [routerLink]="['/posts', post().id]" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()" class="flex flex-col gap-3 no-underline">
 
     <!-- Row 1: Title + Date -->
     <div class="flex items-start justify-between gap-2">

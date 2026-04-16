@@ -87,6 +87,20 @@ export class PostsFacade {
     return null;
   });
 
+  // ── Single-post prefetch cache ────────────────────────────────────────────────
+  private readonly prefetchCache = new Map<number, Post>();
+
+  /** Fire-and-forget. Safe to call multiple times for same id. */
+  async prefetchPost(id: number): Promise<void> {
+    if (this.prefetchCache.has(id)) return;
+    try {
+      const post = await this.repo.getById(id);
+      this.prefetchCache.set(id, post);
+    } catch (err) {
+      console.error(`[prefetch] Failed to prefetch post ${id}:`, err);
+    }
+  }
+
   // ── Single-post state (used by detail/form pages) ────────────────────────────
   readonly selectedPost = signal<Post | null>(null);
 
@@ -206,6 +220,11 @@ export class PostsFacade {
 
   // ── Single-post operations (used by detail/form pages) ───────────────────────
   async loadPost(id: number): Promise<void> {
+    const cached = this.prefetchCache.get(id);
+    if (cached) {
+      this.selectedPost.set(cached);
+      return;
+    }
     this.selectedPost.set(null);
     try {
       const post = await this.repo.getById(id);
