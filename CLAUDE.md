@@ -68,7 +68,7 @@ src/app/
 - **`httpResource`** for data fetching (experimental API, use deliberately)
 - **Lazy-loaded routes** — each feature loaded via `loadComponent` or `loadChildren`
 - **`@defer`** — used for comments in post detail to avoid eager loading
-- **i18n** — runtime via Transloco (or ngx-translate); `es` and `en` required
+- **i18n** — runtime via Transloco (or ngx-translate); `es` and `en` required. Every user-visible string literal must have a matching entry in **both** `public/i18n/en.json` and `public/i18n/es.json`. Never hardcode display text — always use a `t('key')` call and add the key to both files before considering the task done.
 - **Repository DI pattern** — repositories injected via `InjectionToken<IRepo>`, never the class directly. Facades use `inject(REPO_TOKEN)` not `inject(RepoClass)`.
 - **Zoneless** — `provideExperimentalZonelessChangeDetection()` is active. Never call `NgZone.run()` or `markForCheck()`.
 - **File structure** — Every component must have at minimum three files: `component-name.component.ts`, `component-name.component.html`, and `component-name.component.spec.ts`. Always use `templateUrl` (never inline `template`). Add a `component-name.component.css` only when component-scoped styles are needed.

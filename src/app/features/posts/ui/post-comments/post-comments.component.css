@@ -13,6 +13,24 @@
   @apply rounded px-2 py-1 text-xs font-medium text-red-500 hover:bg-red-50;
 }
 
+.post-comments__edit-btn {
+  @apply rounded px-2 py-1 text-xs font-medium text-indigo-500 hover:bg-indigo-50;
+}
+
+.post-comments__save-btn {
+  @apply rounded px-2 py-1 text-xs font-medium text-white bg-indigo-600
+    hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.post-comments__cancel-btn {
+  @apply rounded px-2 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100;
+}
+
+.post-comments__edit-textarea {
+  @apply mt-2 w-full resize-none rounded-lg bg-slate-100 px-3 py-2.5
+    text-sm text-gray-900 placeholder-gray-400 focus:outline-none;
+}
+
 .post-comments__form-wrapper {
   @apply rounded-xl border border-gray-100 bg-white p-4 shadow-sm;
 }

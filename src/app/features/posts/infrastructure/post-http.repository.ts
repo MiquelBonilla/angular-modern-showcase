@@ -82,6 +82,13 @@ export class PostHttpRepository implements IPostRepository {
     return mapCommentDtoToComment(dto);
   }
 
+  async updateComment(commentId: number, body: string): Promise<Comment> {
+    const dto = await firstValueFrom(
+      this.http.patch<CommentDto>(`${environment.apiUrl}/comments/${commentId}`, { body }),
+    );
+    return mapCommentDtoToComment(dto);
+  }
+
   async deleteComment(commentId: number): Promise<void> {
     return firstValueFrom(
       this.http.delete<void>(`${environment.apiUrl}/comments/${commentId}`),

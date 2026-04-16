@@ -14,6 +14,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { form, FormField, submit, required, minLength } from '@angular/forms/signals';
 import { LoadingSpinnerComponent } from '../../../../shared/ui/loading-spinner/loading-spinner.component';
 import { PostsFacade } from '../../application/posts.facade';
+import type { CommentWithAuthor } from '../../domain/post.model';
 
 @Component({
   selector: 'app-post-comments',
@@ -38,6 +39,12 @@ export class PostCommentsComponent implements OnDestroy {
   // ── Local state ──────────────────────────────────────────────────────────────
   readonly isSubmitting = signal(false);
   readonly submitError = signal<string | null>(null);
+
+  // ── Edit state ───────────────────────────────────────────────────────────────
+  readonly editingCommentId = signal<number | null>(null);
+  readonly editBody = signal('');
+  readonly isEditSubmitting = signal(false);
+  readonly editError = signal<string | null>(null);
 
   // ── Signal Form ──────────────────────────────────────────────────────────────
   private readonly commentModel = signal({ body: '' });
@@ -97,6 +104,36 @@ private setupObserver(): void {
         this.isSubmitting.set(false);
       }
     });
+  }
+
+  protected onStartEdit(comment: CommentWithAuthor): void {
+    this.editingCommentId.set(comment.id);
+    this.editBody.set(comment.body);
+    this.editError.set(null);
+  }
+
+  protected onCancelEdit(): void {
+    this.editingCommentId.set(null);
+    this.editBody.set('');
+    this.editError.set(null);
+  }
+
+  protected async onSaveEdit(commentId: number): Promise<void> {
+    const body = this.editBody().trim();
+    if (!body || body.length < 5) return;
+    this.isEditSubmitting.set(true);
+    this.editError.set(null);
+    try {
+      await this.facade.updateComment(commentId, body);
+      this.editingCommentId.set(null);
+      this.editBody.set('');
+    } catch (err) {
+      this.editError.set(
+        err instanceof Error ? err.message : this.translocoService.translate('comments.errors.editFailed'),
+      );
+    } finally {
+      this.isEditSubmitting.set(false);
+    }
   }
 
   protected onDeleteComment(commentId: number): void {

@@ -75,6 +75,13 @@
     "empty": "No comments yet. Be the first!",
     "deleteAria": "Delete comment",
     "delete": "Delete",
+    "editAria": "Edit comment",
+    "edit": "Edit",
+    "saveChanges": "Save changes",
+    "saveAria": "Save changes",
+    "cancelEdit": "Cancel",
+    "cancelEditAria": "Cancel edit",
+    "editPlaceholder": "Edit your comment...",
     "loadingMore": "Loading more comments...",
     "add": "Add comment",
     "placeholder": "Write your comment...",
@@ -83,7 +90,8 @@
     "errors": {
       "empty": "Comment cannot be empty",
       "minLength": "Comment must be at least 5 characters",
-      "publishFailed": "Error publishing the comment"
+      "publishFailed": "Error publishing the comment",
+      "editFailed": "Error saving the comment"
     }
   },
   "paginator": {
