@@ -28,7 +28,7 @@ export class PostsFacade {
     return 1;
   });
 
-  readonly pageSize = 6;
+  readonly pageSize = 9;
 
   // ── Server-side paged resource ───────────────────────────────────────────────
   private readonly postsPageResource = resource<PostsPage, PostsPageParams>({
