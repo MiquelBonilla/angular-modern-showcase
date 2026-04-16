@@ -22,10 +22,10 @@ Audit date: 2026-04-16. All functional requirements DONE. Only quality/testing g
 - `lint-staged` config in `package.json`: ESLint + Prettier on `.ts/.html`, Prettier on `.css/.json`
 - `prepare` script auto-installs hooks on `npm install`
 
-### 4. commitlint — `[ ]`
-- Install `@commitlint/cli` + `@commitlint/config-conventional`
-- `commit-msg` hook → `commitlint --edit`
-- Add `commitlint.config.ts`
+### 4. commitlint — `[x]` ✓ 2026-04-16
+- Installed `@commitlint/cli` + `@commitlint/config-conventional`
+- `commitlint.config.ts` extends conventional config, caps header at 100 chars
+- `.husky/commit-msg` hook enforces on every commit
 
 ### 5. Testing Library — `[ ]`
 - Install `@testing-library/angular` + `@testing-library/user-event` + `@testing-library/jest-dom`
