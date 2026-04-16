@@ -7,23 +7,30 @@
     <div class="flex flex-wrap items-start gap-4">
       <!-- Author dropdown -->
       <div class="flex flex-col gap-1">
-        <label class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ t('posts.list.authors') }}</label>
+        <label class="text-xs font-medium uppercase tracking-wide text-gray-500">{{
+          t('posts.list.authors')
+        }}</label>
         <select (change)="onAuthorChange($any($event.target).value)" class="filter-select">
-          <option value="" [selected]="facade.authorFilter() === null">{{ t('posts.list.all') }}</option>
+          <option value="" [selected]="facade.authorFilter() === null">
+            {{ t('posts.list.all') }}
+          </option>
           @for (user of facade.users(); track user.id) {
-            <option [value]="user.id" [selected]="facade.authorFilter() === user.id">{{ user.name }}</option>
+            <option [value]="user.id" [selected]="facade.authorFilter() === user.id">
+              {{ user.name }}
+            </option>
           }
         </select>
       </div>
 
       <!-- Tag filter -->
       <div class="flex flex-col gap-1">
-        <label class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ t('posts.list.tags') }}</label>
-        <select
-          (change)="onTagChange($any($event.target).value)"
-          class="filter-select"
-        >
-          <option value="" [selected]="facade.tagFilter() === null">{{ t('posts.list.all') }}</option>
+        <label class="text-xs font-medium uppercase tracking-wide text-gray-500">{{
+          t('posts.list.tags')
+        }}</label>
+        <select (change)="onTagChange($any($event.target).value)" class="filter-select">
+          <option value="" [selected]="facade.tagFilter() === null">
+            {{ t('posts.list.all') }}
+          </option>
           @for (tag of facade.availableTags(); track tag) {
             <option [value]="tag" [selected]="facade.tagFilter() === tag">{{ tag }}</option>
           }

@@ -6,4 +6,3 @@ export interface PostDto {
   tags?: string[];
   createdAt?: string;
 }
-

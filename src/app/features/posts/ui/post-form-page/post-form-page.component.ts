@@ -21,7 +21,14 @@ type PageState = 'loading' | 'ready' | 'error' | 'forbidden';
 
 @Component({
   selector: 'app-post-form-page',
-  imports: [RouterLink, FormField, LoadingSpinnerComponent, ErrorStateComponent, ForbiddenStateComponent, TranslocoDirective],
+  imports: [
+    RouterLink,
+    FormField,
+    LoadingSpinnerComponent,
+    ErrorStateComponent,
+    ForbiddenStateComponent,
+    TranslocoDirective,
+  ],
   templateUrl: './post-form-page.component.html',
   styleUrl: './post-form-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -106,7 +113,8 @@ export class PostFormPageComponent {
           await this.router.navigate(['/posts', this.postId()]);
         } else {
           const currentUser = this.authService.currentUser();
-          if (!currentUser) throw new Error(this.translocoService.translate('posts.form.errors.unauthenticated'));
+          if (!currentUser)
+            throw new Error(this.translocoService.translate('posts.form.errors.unauthenticated'));
           await this.facade.createPost({
             title,
             body,
@@ -117,7 +125,11 @@ export class PostFormPageComponent {
           await this.router.navigate(['/posts']);
         }
       } catch (err) {
-        this.submitError.set(err instanceof Error ? err.message : this.translocoService.translate('posts.form.errors.saveFailed'));
+        this.submitError.set(
+          err instanceof Error
+            ? err.message
+            : this.translocoService.translate('posts.form.errors.saveFailed'),
+        );
       }
     });
   }

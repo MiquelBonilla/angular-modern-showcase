@@ -62,17 +62,16 @@ export class PostCommentsComponent implements OnDestroy {
     effect(() => {
       this.facade.commentsPostId.set(this.postId());
     });
-
   }
 
   ngOnDestroy(): void {
     this.observer?.disconnect();
   }
 
-private setupObserver(): void {
+  private setupObserver(): void {
     this.observer?.disconnect();
     const sentinel = this.sentinelRef?.nativeElement;
-    
+
     // Si no hay centinela o ya no hay más comentarios, abortamos.
     if (!sentinel || !this.facade.hasMoreComments()) return;
 
@@ -98,7 +97,9 @@ private setupObserver(): void {
         this.commentForm().reset();
       } catch (err) {
         this.submitError.set(
-          err instanceof Error ? err.message : this.translocoService.translate('comments.errors.publishFailed'),
+          err instanceof Error
+            ? err.message
+            : this.translocoService.translate('comments.errors.publishFailed'),
         );
       } finally {
         this.isSubmitting.set(false);
@@ -129,7 +130,9 @@ private setupObserver(): void {
       this.editBody.set('');
     } catch (err) {
       this.editError.set(
-        err instanceof Error ? err.message : this.translocoService.translate('comments.errors.editFailed'),
+        err instanceof Error
+          ? err.message
+          : this.translocoService.translate('comments.errors.editFailed'),
       );
     } finally {
       this.isEditSubmitting.set(false);

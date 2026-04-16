@@ -119,7 +119,11 @@ describe('PostFormPageComponent', () => {
       const component = fixture.componentInstance;
 
       // Access the internal model via the public postForm
-      (component as any).model.set({ title: 'Mi gran post', body: 'Contenido suficiente aqui', tagsInput: 'angular, signals' });
+      (component as any).model.set({
+        title: 'Mi gran post',
+        body: 'Contenido suficiente aqui',
+        tagsInput: 'angular, signals',
+      });
       fixture.detectChanges();
 
       const form: HTMLFormElement = fixture.nativeElement.querySelector('form');
@@ -166,9 +170,7 @@ describe('PostFormPageComponent', () => {
       fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
       await fixture.whenStable();
 
-      expect(facadeStub.createPost).toHaveBeenCalledWith(
-        expect.objectContaining({ tags: [] }),
-      );
+      expect(facadeStub.createPost).toHaveBeenCalledWith(expect.objectContaining({ tags: [] }));
     });
 
     it('should filter out empty strings after splitting by comma', async () => {
@@ -229,7 +231,13 @@ describe('PostFormPageComponent', () => {
 
     it('should pre-populate form with post data when owner', async () => {
       const fixture = await setup({ id: '5' });
-      selectedPost.set({ id: 5, userId: 1, title: 'Old title', body: 'Old body', tags: ['ng', 'forms'] });
+      selectedPost.set({
+        id: 5,
+        userId: 1,
+        title: 'Old title',
+        body: 'Old body',
+        tags: ['ng', 'forms'],
+      });
       fixture.detectChanges();
       await fixture.whenStable();
 

@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -19,7 +13,14 @@ type PageState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-post-detail-page',
-  imports: [RouterLink, PostCommentsComponent, LoadingSpinnerComponent, ErrorStateComponent, MonthYearPipe, TranslocoDirective],
+  imports: [
+    RouterLink,
+    PostCommentsComponent,
+    LoadingSpinnerComponent,
+    ErrorStateComponent,
+    MonthYearPipe,
+    TranslocoDirective,
+  ],
   templateUrl: './post-detail-page.component.html',
   styleUrl: './post-detail-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

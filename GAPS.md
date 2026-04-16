@@ -4,15 +4,17 @@ Audit date: 2026-04-16. All functional requirements DONE. Only quality/testing g
 
 ## Priority queue
 
-### 1. ESLint — `[ ]`
-- Install `@angular-eslint/eslint-plugin`, `@angular-eslint/template-parser`, `typescript-eslint`
-- Configure `eslint.config.ts` with Angular + TS rules
-- Add `lint` script to `package.json`
+### 1. ESLint — `[x]` ✓ 2026-04-16
+- Installed `@angular-eslint/eslint-plugin`, `@angular-eslint/template-parser`, `typescript-eslint`, `eslint`
+- `eslint.config.ts` configured with Angular + TS rules
+- Scripts added: `lint`, `lint:fix`
+- Fixed 2 real errors: `App` → `AppComponent`, unused imports
 
-### 2. Prettier — `[ ]`
+### 2. Prettier — `[x]` ✓ 2026-04-16
 - Config already in `package.json` (singleQuote, printWidth:100, Angular HTML parser)
-- Install `prettier` as devDependency
-- Add `format` + `format:check` scripts
+- Installed `prettier` as devDependency
+- Scripts added: `format`, `format:check`
+- Formatted 81 files
 
 ### 3. Husky + lint-staged — `[ ]`
 - Install `husky` + `lint-staged`

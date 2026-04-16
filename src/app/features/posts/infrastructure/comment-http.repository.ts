@@ -35,8 +35,6 @@ export class CommentHttpRepository implements ICommentRepository {
   }
 
   async deleteComment(commentId: number): Promise<void> {
-    return firstValueFrom(
-      this.http.delete<void>(`${environment.apiUrl}/comments/${commentId}`),
-    );
+    return firstValueFrom(this.http.delete<void>(`${environment.apiUrl}/comments/${commentId}`));
   }
 }

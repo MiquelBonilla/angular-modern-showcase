@@ -15,17 +15,14 @@ export class PostHttpRepository implements IPostRepository {
   private readonly http = inject(HttpClient);
   private readonly injector = inject(Injector);
 
-  readonly tagsResource = httpResource<string[]>(
-    () => `${environment.apiUrl}/posts`,
-    {
-      defaultValue: [],
-      parse: (data: unknown): string[] => {
-        if (!Array.isArray(data)) return [];
-        const all = (data as PostDto[]).flatMap((p) => p.tags ?? []);
-        return [...new Set(all)].sort();
-      },
+  readonly tagsResource = httpResource<string[]>(() => `${environment.apiUrl}/posts`, {
+    defaultValue: [],
+    parse: (data: unknown): string[] => {
+      if (!Array.isArray(data)) return [];
+      const all = (data as PostDto[]).flatMap((p) => p.tags ?? []);
+      return [...new Set(all)].sort();
     },
-  );
+  });
 
   createPostsPageResource(params: () => PostsPageParams): ResourceRef<PostsPage> {
     return rxResource<PostsPage, PostsPageParams>({
@@ -33,9 +30,7 @@ export class PostHttpRepository implements IPostRepository {
       defaultValue: { posts: [], total: 0 },
       params,
       stream: ({ params: p }) => {
-        let httpParams = new HttpParams()
-          .set('_page', p.page)
-          .set('_limit', p.limit);
+        let httpParams = new HttpParams().set('_page', p.page).set('_limit', p.limit);
 
         if (p.userId != null) httpParams = httpParams.set('userId', p.userId);
         if (p.tag) httpParams = httpParams.set('tags_like', p.tag);

@@ -169,8 +169,9 @@ describe('PostDetailPageComponent', () => {
     it('should call facade.deletePost on delete click', async () => {
       facadeStub.isOwner.mockReturnValue(true);
       const { fixture } = await setupReady();
-      const deleteBtn: HTMLButtonElement =
-        fixture.nativeElement.querySelector('.post-detail__delete-btn');
+      const deleteBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+        '.post-detail__delete-btn',
+      );
       deleteBtn.click();
       await fixture.whenStable();
       expect(facadeStub.deletePost).toHaveBeenCalledWith(1);
