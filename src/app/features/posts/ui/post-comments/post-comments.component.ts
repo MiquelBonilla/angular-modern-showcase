@@ -137,6 +137,6 @@ private setupObserver(): void {
   }
 
   protected onDeleteComment(commentId: number): void {
-    this.facade.deleteComment(commentId, this.postId());
+    this.facade.deleteComment(commentId);
   }
 }
