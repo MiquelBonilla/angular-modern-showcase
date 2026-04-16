@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 function buildPages(current: number, total: number, window = 2): (number | '...')[] {
   if (total <= 1) return [1];
@@ -33,6 +34,7 @@ function buildPages(current: number, total: number, window = 2): (number | '...'
 
 @Component({
   selector: 'app-paginator',
+  imports: [TranslocoPipe],
   templateUrl: './paginator.component.html',
   styleUrl: './paginator.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

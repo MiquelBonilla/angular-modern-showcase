@@ -1,10 +1,10 @@
-<nav class="flex items-center justify-center gap-1" aria-label="Paginación">
+<nav class="flex items-center justify-center gap-1" [attr.aria-label]="'paginator.aria' | transloco">
   <!-- Anterior -->
   <button
     (click)="goTo(currentPage() - 1)"
     [disabled]="currentPage() === 1"
     class="paginator-nav-btn"
-    aria-label="Página anterior"
+    [attr.aria-label]="'paginator.prev' | transloco"
   >
     <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 20 20" fill="currentColor">
       <path fill-rule="evenodd"
@@ -33,7 +33,7 @@
     (click)="goTo(currentPage() + 1)"
     [disabled]="currentPage() === totalPages()"
     class="paginator-nav-btn"
-    aria-label="Página siguiente"
+    [attr.aria-label]="'paginator.next' | transloco"
   >
     <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 20 20" fill="currentColor">
       <path fill-rule="evenodd"
