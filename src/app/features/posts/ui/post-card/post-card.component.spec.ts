@@ -1,31 +1,59 @@
-import { TestBed } from '@angular/core/testing';
+import { render, screen } from '@testing-library/angular';
 import { provideRouter } from '@angular/router';
 import { PostCardComponent } from './post-card.component';
+import { PostsFacade } from '../../application/posts.facade';
 import type { PostWithAuthor } from '../../domain/post.model';
+
+const facadeStub = {
+  isOwner: vi.fn().mockReturnValue(false),
+  setSelectedPostId: vi.fn(),
+};
 
 const mockPost: PostWithAuthor = {
   id: 1,
-  title: 'Test Post',
-  body: 'Test body',
+  title: 'Test Post Title',
+  body: 'Test body content',
   userId: 1,
-  tags: ['angular'],
+  tags: ['angular', 'signals'],
   createdAt: '2024-01-01T00:00:00.000Z',
-  author: { id: 1, name: 'Test User', avatar: '' },
+  author: { id: 1, name: 'Alice', avatar: '' },
 };
 
-describe('PostCardComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [PostCardComponent],
-      providers: [provideRouter([])],
-    }).compileComponents();
+async function setup(post = mockPost) {
+  const { fixture } = await render(PostCardComponent, {
+    providers: [provideRouter([]), { provide: PostsFacade, useValue: facadeStub }],
+    componentInputs: { post },
   });
+  return { fixture };
+}
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(PostCardComponent);
-    fixture.componentRef.setInput('post', mockPost);
+describe('PostCardComponent', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('should create', async () => {
+    const { fixture } = await setup();
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  // TODO: add tests for title/body/author rendering, tag display, deleteRequested output
+  it('should render post title', async () => {
+    await setup();
+    expect(screen.getByText('Test Post Title')).toBeInTheDocument();
+  });
+
+  it('should render author name', async () => {
+    await setup();
+    expect(screen.getByText('Alice')).toBeInTheDocument();
+  });
+
+  it('should render tags', async () => {
+    await setup();
+    expect(screen.getByText('angular')).toBeInTheDocument();
+    expect(screen.getByText('signals')).toBeInTheDocument();
+  });
+
+  it('should link to post detail page', async () => {
+    await setup();
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toContain('/posts/1');
+  });
 });
