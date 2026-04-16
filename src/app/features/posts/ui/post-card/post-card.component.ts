@@ -20,7 +20,7 @@ export class PostCardComponent {
   onMouseEnter(): void {
     this.prefetchTimer = setTimeout(() => {
       import('../post-detail-page/post-detail-page.component');
-      this.facade.prefetchPost(this.post().id);
+      this.facade.setSelectedPostId(this.post().id);
     }, 150);
   }
 

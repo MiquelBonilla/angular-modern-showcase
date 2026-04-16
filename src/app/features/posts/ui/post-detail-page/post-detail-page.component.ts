@@ -4,7 +4,6 @@ import {
   computed,
   effect,
   inject,
-  signal,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -35,7 +34,11 @@ export class PostDetailPageComponent {
   );
 
   readonly postId = computed(() => Number(this.routeId()));
-  readonly pageState = signal<PageState>('loading');
+  readonly pageState = computed<PageState>(() => {
+    if (this.facade.selectedPostLoading()) return 'loading';
+    if (this.facade.selectedPostError()) return 'error';
+    return 'ready';
+  });
   readonly post = computed(() => this.facade.selectedPostWithAuthor());
   readonly isOwner = computed(() => {
     const post = this.post();
@@ -46,16 +49,12 @@ export class PostDetailPageComponent {
     effect(() => {
       const id = this.routeId();
       if (!id) return;
-      this.retryLoad();
+      this.facade.setSelectedPostId(Number(id));
     });
   }
 
   protected retryLoad(): void {
-    this.pageState.set('loading');
-    this.facade
-      .loadPost(this.postId())
-      .then(() => this.pageState.set('ready'))
-      .catch(() => this.pageState.set('error'));
+    this.facade.reloadSelectedPost();
   }
 
   protected onDelete(): void {

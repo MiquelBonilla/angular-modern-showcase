@@ -9,6 +9,9 @@ import { PostsFacade } from '../../application/posts.facade';
 // ── Stubs ──────────────────────────────────────────────────────────────────────
 
 const selectedPostWithAuthor = signal<any>(null);
+const selectedPost = signal<any>(null);
+const selectedPostLoading = signal(false);
+const selectedPostError = signal<unknown>(undefined);
 const commentsPostId = signal<number | null>(null);
 const allComments = signal<any[]>([]);
 const allCommentsWithAuthor = signal<any[]>([]);
@@ -17,12 +20,16 @@ const commentsLoading = signal(false);
 
 const facadeStub = {
   selectedPostWithAuthor,
+  selectedPost,
+  selectedPostLoading,
+  selectedPostError,
   commentsPostId,
   allComments,
   allCommentsWithAuthor,
   hasMoreComments,
   commentsLoading,
-  loadPost: vi.fn().mockResolvedValue(undefined),
+  setSelectedPostId: vi.fn(),
+  reloadSelectedPost: vi.fn(),
   deletePost: vi.fn().mockResolvedValue(undefined),
   isOwner: vi.fn().mockReturnValue(false),
   loadNextCommentsPage: vi.fn(),
@@ -68,13 +75,15 @@ describe('PostDetailPageComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     selectedPostWithAuthor.set(null);
+    selectedPost.set(null);
+    selectedPostLoading.set(false);
+    selectedPostError.set(undefined);
     commentsPostId.set(null);
     allComments.set([]);
     allCommentsWithAuthor.set([]);
     hasMoreComments.set(false);
     commentsLoading.set(false);
     facadeStub.isOwner.mockReturnValue(false);
-    facadeStub.loadPost.mockResolvedValue(undefined);
     facadeStub.deletePost.mockResolvedValue(undefined);
   });
 
@@ -84,22 +93,22 @@ describe('PostDetailPageComponent', () => {
       expect(fixture.componentInstance).toBeTruthy();
     });
 
-    it('should transition to "ready" pageState after loadPost resolves', async () => {
+    it('should show "ready" pageState when not loading and no error', async () => {
       const { fixture } = await setup();
       expect(fixture.componentInstance.pageState()).toBe('ready');
     });
 
-    it('should show loading spinner when pageState is forced to "loading"', async () => {
+    it('should show loading spinner when selectedPostLoading is true', async () => {
+      selectedPostLoading.set(true);
       const { fixture } = await setup();
-      fixture.componentInstance.pageState.set('loading');
       fixture.detectChanges();
       const spinner = fixture.nativeElement.querySelector('app-loading-spinner');
       expect(spinner).toBeTruthy();
     });
 
-    it('should call facade.loadPost with numeric id from route', async () => {
+    it('should call facade.setSelectedPostId with numeric id from route', async () => {
       await setup({ id: '7' });
-      expect(facadeStub.loadPost).toHaveBeenCalledWith(7);
+      expect(facadeStub.setSelectedPostId).toHaveBeenCalledWith(7);
     });
   });
 
@@ -107,7 +116,6 @@ describe('PostDetailPageComponent', () => {
     async function setupReady() {
       const result = await setup({ id: '1' });
       selectedPostWithAuthor.set(mockPost);
-      result.fixture.componentInstance.pageState.set('ready');
       result.fixture.detectChanges();
       await result.fixture.whenStable();
       return result;
@@ -170,15 +178,15 @@ describe('PostDetailPageComponent', () => {
   });
 
   describe('error state', () => {
-    it('should set pageState to "error" when loadPost rejects', async () => {
-      facadeStub.loadPost.mockRejectedValue(new Error('Not found'));
+    it('should show "error" pageState when selectedPostError is set', async () => {
+      selectedPostError.set(new Error('Not found'));
       const { fixture } = await setup({ id: '99' });
       await fixture.whenStable();
       expect(fixture.componentInstance.pageState()).toBe('error');
     });
 
     it('should render app-error-state when pageState is "error"', async () => {
-      facadeStub.loadPost.mockRejectedValue(new Error('Not found'));
+      selectedPostError.set(new Error('Not found'));
       const { fixture } = await setup({ id: '99' });
       await fixture.whenStable();
       fixture.detectChanges();
