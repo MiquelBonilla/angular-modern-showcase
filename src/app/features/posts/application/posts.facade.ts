@@ -212,9 +212,6 @@ export class PostsFacade {
   }
 
   isOwner(resourceUserId: number): boolean {
-    console.log(resourceUserId)
-    console.log(Number(this.authService.currentUser()?.id))
-    console.log(this.authService.currentUser()?.id === resourceUserId)
     return this.authService.currentUser()?.id === resourceUserId;
   }
 
@@ -275,7 +272,7 @@ export class PostsFacade {
     this.allComments.update((prev) => prev.map((c) => (c.id === commentId ? updated : c)));
   }
 
-  async deleteComment(commentId: number, _postId: number): Promise<void> {
+  async deleteComment(commentId: number): Promise<void> {
     await this.repo.deleteComment(commentId);
     this.allComments.update((prev) => prev.filter((c) => c.id !== commentId));
   }
