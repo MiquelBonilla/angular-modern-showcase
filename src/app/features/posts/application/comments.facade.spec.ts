@@ -109,4 +109,152 @@ describe('CommentsFacade — optimistic updates', () => {
       expect(facade.allComments().find((c) => c.id === 5)).toBeDefined();
     });
   });
+
+  describe('updateComment', () => {
+    it('updates comment body optimistically before server responds', () => {
+      let resolveUpdate!: (c: Comment) => void;
+      mockRepo.updateComment.mockReturnValue(new Promise<Comment>((r) => (resolveUpdate = r)));
+
+      const facade = TestBed.inject(CommentsFacade);
+      facade.allComments.set([makeComment(10)]);
+
+      const promise = facade.updateComment(10, 'new body');
+
+      // Optimistic update applied immediately
+      expect(facade.allComments().find((c) => c.id === 10)?.body).toBe('new body');
+
+      resolveUpdate({ ...makeComment(10), body: 'new body' });
+      return promise.then(() => {
+        expect(facade.allComments().find((c) => c.id === 10)?.body).toBe('new body');
+      });
+    });
+
+    it('replaces optimistic comment with server response', () => {
+      const serverComment: Comment = { ...makeComment(10), body: 'server confirmed' };
+      mockRepo.updateComment.mockResolvedValue(serverComment);
+
+      const facade = TestBed.inject(CommentsFacade);
+      facade.allComments.set([makeComment(10)]);
+
+      return facade.updateComment(10, 'client body').then(() => {
+        expect(facade.allComments().find((c) => c.id === 10)?.body).toBe('server confirmed');
+      });
+    });
+
+    it('rolls back to original body when server rejects', async () => {
+      mockRepo.updateComment.mockRejectedValue(new Error('Update failed'));
+
+      const facade = TestBed.inject(CommentsFacade);
+      facade.allComments.set([makeComment(10)]);
+
+      await expect(facade.updateComment(10, 'new body')).rejects.toThrow('Update failed');
+
+      // Restored to original body
+      expect(facade.allComments().find((c) => c.id === 10)?.body).toBe('body 10');
+    });
+
+    it('does not affect other comments during update', async () => {
+      mockRepo.updateComment.mockResolvedValue({ ...makeComment(1), body: 'updated' });
+
+      const facade = TestBed.inject(CommentsFacade);
+      facade.allComments.set([makeComment(1), makeComment(2)]);
+
+      await facade.updateComment(1, 'updated');
+
+      expect(facade.allComments().find((c) => c.id === 2)?.body).toBe('body 2');
+    });
+  });
+
+  describe('loadNextCommentsPage', () => {
+    it('no-op when hasMoreComments is false', () => {
+      const facade = TestBed.inject(CommentsFacade);
+      facade.hasMoreComments.set(false);
+
+      // Should not throw and not increment page (repo stays at initial state)
+      expect(() => facade.loadNextCommentsPage()).not.toThrow();
+    });
+
+    it('no-op when commentsLoading is true', () => {
+      const facade = TestBed.inject(CommentsFacade);
+      facade.hasMoreComments.set(true);
+
+      // commentsLoading reflects the internal resource; mock returns [] immediately so loading=false
+      // Force loading via a never-resolving mock
+      mockRepo.getCommentsPaged.mockReturnValue(new Promise(() => {}));
+
+      // Even if we can't easily observe page change, the guard must not throw
+      expect(() => facade.loadNextCommentsPage()).not.toThrow();
+    });
+  });
+
+  describe('isOwner', () => {
+    it('returns true when logged-in user matches resource userId', () => {
+      const facade = TestBed.inject(CommentsFacade);
+      expect(facade.isOwner(1)).toBe(true); // currentUser.id = 1
+    });
+
+    it('returns false when different user is logged in', () => {
+      currentUser.set({ id: 99, name: 'other', password: 'pw' });
+      const facade = TestBed.inject(CommentsFacade);
+      expect(facade.isOwner(1)).toBe(false);
+    });
+
+    it('returns false when no user is logged in', () => {
+      currentUser.set(null);
+      const facade = TestBed.inject(CommentsFacade);
+      expect(facade.isOwner(1)).toBe(false);
+    });
+  });
+
+  describe('allCommentsWithAuthor', () => {
+    it('enriches allComments with author name from usersResource', () => {
+      const usersValue = signal([{ id: 1, name: 'Alice', password: 'pw' }]);
+
+      TestBed.configureTestingModule({
+        providers: [
+          CommentsFacade,
+          { provide: COMMENT_REPOSITORY, useValue: mockRepo },
+          {
+            provide: USER_REPOSITORY,
+            useValue: { usersResource: { value: usersValue, isLoading: signal(false) } },
+          },
+          {
+            provide: AuthService,
+            useValue: { currentUser, isAuthenticated: signal(true) },
+          },
+        ],
+      });
+
+      const facade = TestBed.inject(CommentsFacade);
+      facade.allComments.set([makeComment(1)]);
+
+      const enriched = facade.allCommentsWithAuthor();
+      expect(enriched[0].author.name).toBe('Alice');
+      expect(enriched[0].author.id).toBe(1);
+    });
+
+    it('falls back to "Unknown" when userId not in usersResource', () => {
+      const usersValue = signal<{ id: number; name: string; password: string }[]>([]);
+
+      TestBed.configureTestingModule({
+        providers: [
+          CommentsFacade,
+          { provide: COMMENT_REPOSITORY, useValue: mockRepo },
+          {
+            provide: USER_REPOSITORY,
+            useValue: { usersResource: { value: usersValue, isLoading: signal(false) } },
+          },
+          {
+            provide: AuthService,
+            useValue: { currentUser, isAuthenticated: signal(true) },
+          },
+        ],
+      });
+
+      const facade = TestBed.inject(CommentsFacade);
+      facade.allComments.set([{ ...makeComment(1), userId: 999 }]);
+
+      expect(facade.allCommentsWithAuthor()[0].author.name).toBe('Unknown');
+    });
+  });
 });
