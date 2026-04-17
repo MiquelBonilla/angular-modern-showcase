@@ -40,6 +40,9 @@ describe('LoginPageComponent', () => {
     const fixture = TestBed.createComponent(LoginPageComponent);
     fixture.detectChanges();
     await fixture.componentInstance.onSubmit({ name: 'alice', password: 'alice123' });
-    expect(facadeStub.login).toHaveBeenCalledWith({ name: 'alice', password: 'alice123' });
+    expect(facadeStub.login).toHaveBeenCalledWith(
+      { name: 'alice', password: 'alice123' },
+      '/posts',
+    );
   });
 });

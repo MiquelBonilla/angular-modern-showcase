@@ -1,6 +1,8 @@
 import { render } from '@testing-library/angular';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+import { convertToParamMap } from '@angular/router';
 import { PostListPageComponent } from './post-list-page.component';
 import { PostsFacade } from '../../application/posts.facade';
 import { translocoTestingModule } from '../../../../../test-helpers';
@@ -15,6 +17,7 @@ const currentPage = signal(1);
 const totalPages = signal(1);
 const authorFilter = signal<number | null>(null);
 const tagFilter = signal<string | null>(null);
+const searchQuery = signal('');
 const shownCount = signal(0);
 const totalFiltered = signal(0);
 
@@ -28,11 +31,13 @@ const facadeStub: Partial<PostsFacade> = {
   totalPages,
   authorFilter,
   tagFilter,
+  searchQuery,
   shownCount,
   totalFiltered,
   setAuthorFilter: vi.fn(),
   setTagFilter: vi.fn(),
   setPage: vi.fn(),
+  setSearchQuery: vi.fn(),
   isOwner: vi.fn().mockReturnValue(false),
   deletePost: vi.fn().mockResolvedValue(undefined),
 };
@@ -66,6 +71,7 @@ describe('PostListPageComponent', () => {
     totalPages.set(1);
     authorFilter.set(null);
     tagFilter.set(null);
+    searchQuery.set('');
     shownCount.set(0);
     totalFiltered.set(0);
   });
@@ -101,5 +107,30 @@ describe('PostListPageComponent', () => {
     fixture.detectChanges();
     const cards = fixture.nativeElement.querySelectorAll('app-post-card');
     expect(cards.length).toBe(3);
+  });
+
+  it('should push URL query params to facade on init', async () => {
+    const queryParamMap$ = new BehaviorSubject(
+      convertToParamMap({ page: '2', author: '1', tag: 'angular', q: 'hooks' }),
+    );
+    await render(PostListPageComponent, {
+      imports: [translocoTestingModule()],
+      providers: [
+        provideRouter([]),
+        { provide: PostsFacade, useValue: facadeStub },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: queryParamMap$.asObservable(),
+            snapshot: { queryParams: { page: '2', author: '1', tag: 'angular', q: 'hooks' } },
+          },
+        },
+      ],
+    });
+
+    expect(facadeStub.setPage).toHaveBeenCalledWith(2);
+    expect(facadeStub.setAuthorFilter).toHaveBeenCalledWith(1);
+    expect(facadeStub.setTagFilter).toHaveBeenCalledWith('angular');
+    expect(facadeStub.setSearchQuery).toHaveBeenCalledWith('hooks');
   });
 });
