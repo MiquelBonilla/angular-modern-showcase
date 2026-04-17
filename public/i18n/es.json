@@ -2,7 +2,11 @@
   "shell": {
     "title": "TechPoC",
     "search": "Buscar posts",
-    "logout": "Salir"
+    "logout": "Salir",
+    "lang": {
+      "es": "Español",
+      "en": "English"
+    }
   },
   "login": {
     "welcome": "Bienvenido",

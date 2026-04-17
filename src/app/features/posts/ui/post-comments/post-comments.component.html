@@ -96,7 +96,7 @@
   }
 
   <div class="post-comments__form-wrapper">
-    <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-500">
+    <h3 id="comment-form-title" class="text-sm font-semibold uppercase tracking-wide text-gray-500">
       {{ t('comments.add') }}
     </h3>
 
@@ -109,6 +109,7 @@
 
       <div class="flex flex-col gap-1">
         <textarea
+          aria-labelledby="comment-form-title"
           [formField]="commentForm.body"
           [placeholder]="t('comments.placeholder')"
           rows="3"

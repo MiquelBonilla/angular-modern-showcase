@@ -44,4 +44,10 @@ describe('PaginatorComponent', () => {
     await userEvent.click(prev);
     expect(pageChange).toHaveBeenCalledWith(2);
   });
+
+  it('should mark the active page button with aria-current="page"', async () => {
+    await setup(3, 5);
+    const activeBtn = screen.getByRole('button', { name: '3' });
+    expect(activeBtn).toHaveAttribute('aria-current', 'page');
+  });
 });
