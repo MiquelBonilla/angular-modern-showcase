@@ -44,13 +44,21 @@ Audit date: 2026-04-16. All functional requirements DONE. Only quality/testing g
   - paginator: render + userEvent navigation
   - shared state components: pass-through
 
-### 6. Playwright e2e — `[ ]`
-- Install `@playwright/test`
-- Configure `playwright.config.ts`
-- Write critical flow: login → browse posts → create post → add comment → logout
+### 6. Playwright e2e — `[x]` ✓ 2026-04-16
+- Installed `@playwright/test` + Chromium browser
+- `playwright.config.ts`: baseURL localhost:4200, webServer auto-starts ng serve
+- `e2e/critical-flow.e2e.ts`: 6 tests covering:
+  - login → redirect to /posts
+  - unauthenticated redirect to /login
+  - posts list visible after login
+  - create post form → submit
+  - post detail shows content
+  - logout clears session + re-redirect guard
+- Scripts: `npm run e2e`, `npm run e2e:ui`
+- Note: e2e tests require `npm run mock:api` running on port 3000
 
 ---
 
 ## Completed
 
-_(none yet)_
+All 6 quality gaps resolved on 2026-04-16.

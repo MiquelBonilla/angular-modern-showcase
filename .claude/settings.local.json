@@ -36,7 +36,12 @@
       "Bash(find:*)",
       "Bash(npx husky:*)",
       "Bash(npx lint-staged:*)",
-      "Bash(npx commitlint:*)"
+      "Bash(npx commitlint:*)",
+      "Bash(python3 -c \"import sys,json; cfg=json.load\\(sys.stdin\\); test=cfg['projects']['angular-modern-showcase']['architect']['test']; print\\(json.dumps\\(test, indent=2\\)\\)\")",
+      "Bash(ls node_modules/@jsverse/transloco/testing*)",
+      "Bash(ls node_modules/@jsverse/transloco/lib/testing*)",
+      "Bash(npx playwright:*)",
+      "Bash(xargs wc:*)"
     ]
   }
 }
