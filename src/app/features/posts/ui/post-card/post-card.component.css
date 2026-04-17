@@ -3,6 +3,7 @@
 .post-card {
   @apply flex cursor-pointer flex-col gap-3 rounded-xl bg-white p-5 shadow-sm
     transition-shadow hover:shadow-md;
+  animation: fadeInUp 0.35s ease-out both;
 }
 
 .post-card-avatar-fallback {
