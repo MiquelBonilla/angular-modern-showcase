@@ -7,10 +7,16 @@
     <div class="flex flex-wrap items-start gap-4">
       <!-- Author dropdown -->
       <div class="flex flex-col gap-1">
-        <label class="text-xs font-medium uppercase tracking-wide text-gray-500">{{
-          t('posts.list.authors')
-        }}</label>
-        <select (change)="onAuthorChange($any($event.target).value)" class="filter-select">
+        <label
+          for="filter-author"
+          class="text-xs font-medium uppercase tracking-wide text-gray-500"
+          >{{ t('posts.list.authors') }}</label
+        >
+        <select
+          id="filter-author"
+          (change)="onAuthorChange($any($event.target).value)"
+          class="filter-select"
+        >
           <option value="" [selected]="facade.authorFilter() === null">
             {{ t('posts.list.all') }}
           </option>
@@ -24,10 +30,14 @@
 
       <!-- Tag filter -->
       <div class="flex flex-col gap-1">
-        <label class="text-xs font-medium uppercase tracking-wide text-gray-500">{{
+        <label for="filter-tag" class="text-xs font-medium uppercase tracking-wide text-gray-500">{{
           t('posts.list.tags')
         }}</label>
-        <select (change)="onTagChange($any($event.target).value)" class="filter-select">
+        <select
+          id="filter-tag"
+          (change)="onTagChange($any($event.target).value)"
+          class="filter-select"
+        >
           <option value="" [selected]="facade.tagFilter() === null">
             {{ t('posts.list.all') }}
           </option>
@@ -61,11 +71,11 @@
     <app-empty-state [message]="t('posts.list.empty')" />
   } @else {
     <!-- Card grid -->
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       @for (post of facade.paginatedPosts(); track post.id) {
-        <app-post-card [post]="post" />
+        <li><app-post-card [post]="post" /></li>
       }
-    </div>
+    </ul>
 
     <!-- Paginator -->
     @if (facade.totalPages() > 1) {

@@ -56,4 +56,9 @@ describe('PostCardComponent', () => {
     const link = screen.getByRole('link');
     expect(link.getAttribute('href')).toContain('/posts/1');
   });
+
+  it('should render as an article landmark', async () => {
+    await setup();
+    expect(screen.getByRole('article')).toBeInTheDocument();
+  });
 });

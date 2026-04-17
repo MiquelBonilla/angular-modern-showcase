@@ -22,12 +22,16 @@
       <div class="flex gap-1">
         <button
           (click)="setLang('es')"
+          [attr.aria-current]="activeLang() === 'es' ? 'true' : null"
+          [attr.aria-label]="t('shell.lang.es')"
           [class]="activeLang() === 'es' ? 'shell-lang-btn-active' : 'shell-lang-btn'"
         >
           ES
         </button>
         <button
           (click)="setLang('en')"
+          [attr.aria-current]="activeLang() === 'en' ? 'true' : null"
+          [attr.aria-label]="t('shell.lang.en')"
           [class]="activeLang() === 'en' ? 'shell-lang-btn-active' : 'shell-lang-btn'"
         >
           EN
