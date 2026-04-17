@@ -2,9 +2,11 @@ import {
   APP_INITIALIZER,
   ApplicationConfig,
   isDevMode,
+  PLATFORM_ID,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
@@ -47,8 +49,18 @@ export const appConfig: ApplicationConfig = {
     }),
     {
       provide: APP_INITIALIZER,
-      useFactory: (t: TranslocoService) => () => firstValueFrom(t.load(t.getActiveLang())),
-      deps: [TranslocoService],
+      useFactory: (t: TranslocoService, platformId: object) => () => {
+        let lang = t.getActiveLang();
+        if (isPlatformBrowser(platformId)) {
+          const saved = localStorage.getItem('lang');
+          if (saved && ['es', 'en'].includes(saved)) {
+            lang = saved;
+            t.setActiveLang(lang);
+          }
+        }
+        return firstValueFrom(t.load(lang));
+      },
+      deps: [TranslocoService, PLATFORM_ID],
       multi: true,
     },
   ],

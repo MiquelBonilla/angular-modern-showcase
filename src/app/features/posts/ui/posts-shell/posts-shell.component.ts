@@ -33,15 +33,6 @@ export class PostsShellComponent {
     initialValue: this.translocoService.getActiveLang(),
   });
 
-  constructor() {
-    if (isPlatformBrowser(this.platformId)) {
-      const saved = localStorage.getItem('lang');
-      if (saved && ['es', 'en'].includes(saved)) {
-        this.translocoService.setActiveLang(saved);
-      }
-    }
-  }
-
   setLang(lang: string): void {
     this.translocoService.setActiveLang(lang);
     if (isPlatformBrowser(this.platformId)) {
