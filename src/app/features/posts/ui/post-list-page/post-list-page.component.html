@@ -70,20 +70,22 @@
   } @else if (facade.paginatedPosts().length === 0) {
     <app-empty-state [message]="t('posts.list.empty')" />
   } @else {
-    <!-- Card grid -->
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      @for (post of facade.paginatedPosts(); track post.id) {
-        <li><app-post-card [post]="post" /></li>
-      }
-    </ul>
+    <div class="transition-opacity duration-150">
+      <!-- Card grid -->
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @for (post of facade.paginatedPosts(); track post.id; let i = $index) {
+          <li [style.animation-delay.ms]="i * 60"><app-post-card [post]="post" /></li>
+        }
+      </ul>
 
-    <!-- Paginator -->
-    @if (facade.totalPages() > 1) {
-      <app-paginator
-        [currentPage]="facade.currentPage()"
-        [totalPages]="facade.totalPages()"
-        (pageChange)="facade.setPage($event)"
-      />
-    }
+      <!-- Paginator -->
+      @if (facade.totalPages() > 1) {
+        <app-paginator
+          [currentPage]="facade.currentPage()"
+          [totalPages]="facade.totalPages()"
+          (pageChange)="facade.setPage($event)"
+        />
+      }
+    </div>
   }
 </div>
