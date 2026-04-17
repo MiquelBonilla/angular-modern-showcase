@@ -1,5 +1,7 @@
-import { Injectable, computed, inject, linkedSignal, resource, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { of } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { User } from '../../login/domain/login.model';
 import { USER_REPOSITORY } from '../../login/domain/user.repository';
@@ -85,10 +87,10 @@ export class PostsFacade {
   // ── Single-post state (used by detail/form pages) ────────────────────────────
   readonly selectedPostId = signal<number | null>(null);
 
-  private readonly selectedPostResource = resource({
+  private readonly selectedPostResource = rxResource<Post | null, number | null>({
     params: () => this.selectedPostId(),
-    loader: ({ params: id }) => {
-      if (id === null) return Promise.resolve(null);
+    stream: ({ params: id }) => {
+      if (id === null) return of(null);
       return this.repo.getById(id);
     },
   });

@@ -1,7 +1,7 @@
 import { Injectable, Injector, inject } from '@angular/core';
 import type { ResourceRef } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { firstValueFrom, map } from 'rxjs';
+import { Observable, firstValueFrom, map } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { httpResource } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
@@ -51,8 +51,8 @@ export class PostHttpRepository implements IPostRepository {
     });
   }
 
-  async getById(id: number): Promise<Post> {
-    return firstValueFrom(this.http.get<Post>(`${environment.apiUrl}/posts/${id}`));
+  getById(id: number): Observable<Post> {
+    return this.http.get<Post>(`${environment.apiUrl}/posts/${id}`);
   }
 
   async create(post: Omit<Post, 'id'>): Promise<Post> {

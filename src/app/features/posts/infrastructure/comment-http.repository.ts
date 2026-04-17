@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type { Comment } from '../domain/comment.model';
 import type { ICommentRepository } from '../domain/comment.repository';
@@ -11,13 +11,12 @@ import { mapCommentDtoToComment } from './comment.mapper';
 export class CommentHttpRepository implements ICommentRepository {
   private readonly http = inject(HttpClient);
 
-  async getCommentsPaged(postId: number, page: number, limit: number): Promise<Comment[]> {
-    const dtos = await firstValueFrom(
-      this.http.get<CommentDto[]>(`${environment.apiUrl}/comments`, {
+  getCommentsPaged(postId: number, page: number, limit: number): Observable<Comment[]> {
+    return this.http
+      .get<CommentDto[]>(`${environment.apiUrl}/comments`, {
         params: { postId, _page: page, _limit: limit },
-      }),
-    );
-    return (dtos ?? []).map(mapCommentDtoToComment);
+      })
+      .pipe(map((dtos) => (dtos ?? []).map(mapCommentDtoToComment)));
   }
 
   async createComment(comment: Omit<Comment, 'id'>): Promise<Comment> {
