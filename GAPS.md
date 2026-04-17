@@ -1,64 +1,224 @@
-# Quality Gaps — angular-modern-showcase
+# Gaps & Implementation Plan — angular-modern-showcase
 
-Audit date: 2026-04-16. All functional requirements DONE. Only quality/testing gaps remain.
-
-## Priority queue
-
-### 1. ESLint — `[x]` ✓ 2026-04-16
-- Installed `@angular-eslint/eslint-plugin`, `@angular-eslint/template-parser`, `typescript-eslint`, `eslint`
-- `eslint.config.ts` configured with Angular + TS rules
-- Scripts added: `lint`, `lint:fix`
-- Fixed 2 real errors: `App` → `AppComponent`, unused imports
-
-### 2. Prettier — `[x]` ✓ 2026-04-16
-- Config already in `package.json` (singleQuote, printWidth:100, Angular HTML parser)
-- Installed `prettier` as devDependency
-- Scripts added: `format`, `format:check`
-- Formatted 81 files
-
-### 3. Husky + lint-staged — `[x]` ✓ 2026-04-16
-- Installed `husky` + `lint-staged`
-- `.husky/pre-commit` → runs `npx lint-staged`
-- `lint-staged` config in `package.json`: ESLint + Prettier on `.ts/.html`, Prettier on `.css/.json`
-- `prepare` script auto-installs hooks on `npm install`
-
-### 4. commitlint — `[x]` ✓ 2026-04-16
-- Installed `@commitlint/cli` + `@commitlint/config-conventional`
-- `commitlint.config.ts` extends conventional config, caps header at 100 chars
-- `.husky/commit-msg` hook enforces on every commit
-
-### 5. Testing Library — `[x]` ✓ 2026-04-16
-- Installed `@testing-library/angular`, `@testing-library/user-event`, `@testing-library/jest-dom`
-- Created `src/test-setup.ts`: imports jest-dom matchers + mocks window.matchMedia for JSDOM
-- Created `src/test-helpers.ts`: `translocoTestingModule()` helper with real es/en translations
-- Wired setupFiles in angular.json + @testing-library/jest-dom types in tsconfig.spec.json
-- Rewrote/fixed all 15 spec files — 81 tests passing (0 failures):
-  - login-form: render + userEvent submit/validation
-  - login-page: facade mock + form delegation
-  - post-card: render/screen assertions
-  - post-list-page: state (loading/empty/error/posts) + facade mock
-  - posts-shell: facade mock + Transloco
-  - post-form-page: create/edit/ownership/forbidden flows (25 tests)
-  - post-detail-page: all states + ownership (12 tests)
-  - post-comments: CommentsFacade mock (fixed wrong facade), defer removed from unit scope
-  - paginator: render + userEvent navigation
-  - shared state components: pass-through
-
-### 6. Playwright e2e — `[x]` ✓ 2026-04-16
-- Installed `@playwright/test` + Chromium browser
-- `playwright.config.ts`: baseURL localhost:4200, webServer auto-starts ng serve
-- `e2e/critical-flow.e2e.ts`: 6 tests covering:
-  - login → redirect to /posts
-  - unauthenticated redirect to /login
-  - posts list visible after login
-  - create post form → submit
-  - post detail shows content
-  - logout clears session + re-redirect guard
-- Scripts: `npm run e2e`, `npm run e2e:ui`
-- Note: e2e tests require `npm run mock:api` running on port 3000
+Last updated: 2026-04-17. Quality tooling + Playwright done. Pending: valorables + e2e hardening.
 
 ---
 
-## Completed
+## ✅ Completed
 
-All 6 quality gaps resolved on 2026-04-16.
+| # | Item | Date |
+|---|------|------|
+| 1 | ESLint | 2026-04-16 |
+| 2 | Prettier | 2026-04-16 |
+| 3 | Husky + lint-staged | 2026-04-16 |
+| 4 | commitlint (Conventional Commits) | 2026-04-16 |
+| 5 | Testing Library — 81 tests passing | 2026-04-16 |
+| 6 | Playwright e2e — 6 critical flow tests | 2026-04-16 |
+
+---
+
+## 🔴 P1 — Query params for filters + pagination
+
+**Branch:** `feat/query-params-filters`
+**Requirement:** valorable listed explicitly; implied by acceptance criteria "listado permite paginar y filtrar".
+**Problem:** `searchQuery`, `authorFilter`, `tagFilter`, `currentPage` live only in `PostsFacade` signals. Reload loses state. URL not shareable.
+
+### Files to touch
+
+| File | Change |
+|------|--------|
+| `features/posts/ui/post-list-page/post-list-page.component.ts` | Inject `ActivatedRoute` + `Router`; sync params ↔ facade on init + effect |
+| `features/posts/ui/post-list-page/post-list-page.component.html` | No change needed (already reads from facade) |
+| `features/posts/application/posts.facade.ts` | No structural change; setters already exist |
+| `e2e/critical-flow.e2e.ts` | Add test: apply filter → reload → filter persists in URL |
+
+### Implementation plan
+
+```
+Step 1 — Read params on init
+  - toSignal(route.queryParamMap) → routeParams signal
+  - effect: when routeParams changes push values to facade setters
+    (parse 'page', 'author', 'tag', 'q' → typed values)
+
+Step 2 — Write params on signal change
+  - effect: watch facade.currentPage(), .authorFilter(), .tagFilter(), .searchQuery()
+  - router.navigate([], { queryParams: {...}, replaceUrl: true })
+  - guard: skip navigate if URL already matches (avoids loop)
+
+Step 3 — Loop prevention
+  - Flag _syncingFromUrl = false in component
+  - Set true before calling facade setters from URL; reset in queueMicrotask
+  - Write-to-URL effect checks flag and skips if true
+
+Step 4 — Search input lives in PostsShellComponent
+  - Verify shell search input still calls facade.setSearchQuery()
+  - PostListPage only needs to read facade.searchQuery() to write URL
+  - No change needed in shell if facade is the single source of truth
+```
+
+### URL shape
+```
+/posts?page=2&author=1&tag=angular&q=hooks
+```
+
+### Tests to add / update
+- `post-list-page.component.spec.ts`: mock ActivatedRoute with queryParamMap, verify facade setters called on init
+- `e2e/critical-flow.e2e.ts`: filter by author → reload → filter still active
+
+---
+
+## 🟡 P2 — E2E: forced navigation ownership test
+
+**Branch:** add to `feat/query-params-filters` or `test/e2e-ownership`
+**Problem:** Current e2e tests don't verify that forcing `/posts/:id/edit` for a non-owned post shows `forbidden` state.
+
+### Implementation plan
+
+```
+Step 1 — Identify a post not owned by alice (userId != 1)
+  - From db.json: find a post where userId = 2 (bruno) → use that id
+
+Step 2 — Add tests in e2e/critical-flow.e2e.ts
+
+  test('forced navigation to edit non-owned post shows forbidden') {
+    loginAs(page, 'alice', 'alice123')
+    page.goto('/posts/BRUNO_POST_ID/edit')
+    expect(page.locator('app-forbidden-state')).toBeVisible()
+  }
+
+  test('non-owner post detail hides edit/delete buttons') {
+    loginAs(page, 'alice', 'alice123')
+    page.goto('/posts/BRUNO_POST_ID')
+    expect(page.getByTestId('edit-btn')).not.toBeVisible()
+  }
+```
+
+### Note on selectors
+- Add `data-testid="edit-btn"` and `data-testid="delete-btn"` to post-detail template
+- Or rely on `getByRole('link', { name: /edit/i })` if i18n stable
+
+---
+
+## 🟡 P3 — Optimistic updates (comments)
+
+**Branch:** `feat/optimistic-comments`
+**Requirement:** valorable.
+**Problem:** Create/delete comment waits for server response before updating UI.
+
+### Files to touch
+
+| File | Change |
+|------|--------|
+| `features/posts/application/comments.facade.ts` | Add optimistic update + rollback on error |
+
+### Implementation plan
+
+```
+createComment (optimistic):
+  1. Generate temp id: -(Date.now())
+  2. allComments.update(prev => [...prev, { ...tempComment, id: tempId }])
+  3. try {
+       const real = await repo.createComment(...)
+       allComments.update(prev => prev.map(c => c.id === tempId ? real : c))
+     }
+  4. catch { allComments.update(prev => prev.filter(c => c.id !== tempId)); throw }
+
+deleteComment (optimistic):
+  1. const backup = allComments()
+  2. allComments.update(prev => prev.filter(c => c.id !== commentId))
+  3. try { await repo.deleteComment(commentId) }
+  4. catch { allComments.set(backup); throw }
+
+updateComment (optimistic):
+  1. const backup = allComments()
+  2. allComments.update(prev => prev.map(c => c.id === id ? { ...c, body } : c))
+  3. try { const real = await repo.updateComment(...); sync final data }
+  4. catch { allComments.set(backup); throw }
+```
+
+### Tests
+- `post-comments.component.spec.ts`: verify comment appears in list before repo promise resolves (mock delayed repo)
+
+---
+
+## 🟢 P4 — Accessibility hardening
+
+**Branch:** `feat/a11y`
+**Requirement:** valorable.
+**Problem:** Partial aria coverage. Missing on post-card, post-list grid, form labels.
+
+### Audit checklist
+
+| Component | Issue | Fix |
+|-----------|-------|-----|
+| `post-card` | No semantic landmark | wrap with `<article>` |
+| `post-list-page` | Grid `<div>` has no list semantics | `<ul>` + `<li>` wrapping cards |
+| `post-form-page` | Verify `<label for>` matches input `id` | Check each field |
+| `post-comments` | New comment `<textarea>` has no label | Add `<label>` or `aria-label` |
+| Shell language toggle | Button needs `aria-label` | `aria-label="Change language"` |
+| Paginator | Active page needs `aria-current="page"` | Add if missing |
+
+### Tests
+- `post-card.component.spec.ts`: `getByRole('article')` assertion
+- `paginator.component.spec.ts`: `aria-current` on active page button
+
+---
+
+## 🟢 P5 — Animations
+
+**Branch:** `feat/animations`
+**Requirement:** valorable (lowest priority).
+**Problem:** No transitions/animations.
+
+### Plan (Tailwind-only, avoid @angular/animations bundle cost)
+
+| Element | Animation |
+|---------|-----------|
+| Post card grid appear | `@keyframes fadeInUp` custom in `styles.css`, applied via `animate-*` |
+| Page route transitions | Needs `@angular/animations` + RouterOutlet — skip if time limited |
+| Filter/search feedback | `transition-opacity duration-150` on results container |
+| Loading → content | Already smooth via `@if` / `@defer` |
+
+---
+
+## 🟢 P6 — SSR cache + hydration
+
+**Branch:** `feat/ssr-hydration`
+**Requirement:** valorable.
+**Problem:** SSR configured but `HttpTransferCache` not enabled; may double-fetch on hydration.
+
+### Plan
+
+```
+Step 1 — Enable in app.config.ts
+  provideClientHydration(withHttpTransferCache())
+
+Step 2 — Verify no double-fetch
+  npm run build && npm run serve:ssr:angular-modern-showcase
+  Network tab: tags + first posts page should not re-request on hydration
+
+Step 3 — SSR-guard AuthService
+  Wrap localStorage calls with isPlatformBrowser() if not already done
+```
+
+---
+
+## 📋 Execution order
+
+```
+P1 Query params + URL sync     ← START HERE
+  └─ P2 E2E ownership           ← add to same branch
+P3 Optimistic comments          ← standalone, ~1h
+P4 Accessibility                ← standalone, ~1h
+P5 Animations                   ← if time allows
+P6 SSR hydration                ← if time allows, needs build test
+```
+
+---
+
+## 📝 README final (before delivery)
+
+- [ ] `README.md`: execution instructions (mock API + ng serve commands)
+- [ ] `README.md`: technical decisions note (signals over RxJS, DDD layers, httpResource justification, rxResource for paginated headers)
+- [ ] `README.md`: AI usage note (Claude Code — what was automated vs reviewed manually)
+- [ ] `environment.prod.ts`: set real API URL or document mock-only deployment
