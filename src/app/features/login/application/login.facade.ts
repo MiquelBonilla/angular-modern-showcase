@@ -13,7 +13,7 @@ export class LoginFacade {
   readonly isLoading = signal(false);
   readonly error = signal<string | null>(null);
 
-  async login(credentials: Credentials): Promise<void> {
+  async login(credentials: Credentials, returnUrl = '/posts'): Promise<void> {
     this.isLoading.set(true);
     this.error.set(null);
 
@@ -21,7 +21,7 @@ export class LoginFacade {
       const user = await this.repo.login(credentials);
       const token = `static-token-${user.id}`;
       this.authService.setSession(user, token);
-      await this.router.navigate(['/posts']);
+      await this.router.navigateByUrl(returnUrl);
     } catch {
       this.error.set('Invalid name or password');
     } finally {

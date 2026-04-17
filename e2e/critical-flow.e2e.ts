@@ -108,6 +108,19 @@ test.describe('Critical user flow', () => {
     // (depends on data — just verify page loaded)
     await expect(page.locator('h1')).toBeVisible();
   });
+
+  test('filter by author persists in URL after reload', async ({ page }) => {
+    await loginAs(page, 'alice', 'alice123');
+    await page.waitForSelector('app-post-card', { timeout: 10000 });
+
+    // Pick first real author option (index 1 = first user, not "All")
+    await page.locator('select').first().selectOption({ index: 1 });
+    await expect(page).toHaveURL(/author=\d+/);
+
+    await page.reload();
+    await expect(page).toHaveURL(/author=\d+/);
+    await page.waitForSelector('app-post-card', { timeout: 10000 });
+  });
 });
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
