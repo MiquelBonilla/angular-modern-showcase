@@ -88,23 +88,50 @@ export class CommentsFacade {
   async createComment(body: string, postId: number): Promise<void> {
     const currentUser = this.authService.currentUser();
     if (!currentUser) throw new Error('Usuario no autenticado');
-    const newComment = await this.repo.createComment({
+    const tempId = -Date.now();
+    const tempComment: Comment = {
+      id: tempId,
       body,
       postId: Number(postId),
       userId: Number(currentUser.id),
       createdAt: new Date().toISOString(),
-    });
-    this.allComments.update((prev) => [...prev, newComment]);
+    };
+    this.allComments.update((prev) => [...prev, tempComment]);
+    try {
+      const real = await this.repo.createComment({
+        body,
+        postId: Number(postId),
+        userId: Number(currentUser.id),
+        createdAt: tempComment.createdAt,
+      });
+      this.allComments.update((prev) => prev.map((c) => (c.id === tempId ? real : c)));
+    } catch (err) {
+      this.allComments.update((prev) => prev.filter((c) => c.id !== tempId));
+      throw err;
+    }
   }
 
   async updateComment(commentId: number, body: string): Promise<void> {
-    const updated = await this.repo.updateComment(commentId, body);
-    this.allComments.update((prev) => prev.map((c) => (c.id === commentId ? updated : c)));
+    const backup = this.allComments();
+    this.allComments.update((prev) => prev.map((c) => (c.id === commentId ? { ...c, body } : c)));
+    try {
+      const real = await this.repo.updateComment(commentId, body);
+      this.allComments.update((prev) => prev.map((c) => (c.id === commentId ? real : c)));
+    } catch (err) {
+      this.allComments.set(backup);
+      throw err;
+    }
   }
 
   async deleteComment(commentId: number): Promise<void> {
-    await this.repo.deleteComment(commentId);
+    const backup = this.allComments();
     this.allComments.update((prev) => prev.filter((c) => c.id !== commentId));
+    try {
+      await this.repo.deleteComment(commentId);
+    } catch (err) {
+      this.allComments.set(backup);
+      throw err;
+    }
   }
 
   isOwner(resourceUserId: number): boolean {
