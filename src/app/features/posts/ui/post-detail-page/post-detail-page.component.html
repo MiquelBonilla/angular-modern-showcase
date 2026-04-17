@@ -29,10 +29,19 @@
 
         <div class="post-detail__actions">
           @if (isOwner()) {
-            <a [routerLink]="['/posts', post()!.id, 'edit']" class="post-detail__edit-btn">
+            <a
+              [routerLink]="['/posts', post()!.id, 'edit']"
+              data-testid="edit-btn"
+              class="post-detail__edit-btn"
+            >
               {{ t('posts.detail.edit') }}
             </a>
-            <button type="button" (click)="onDelete()" class="post-detail__delete-btn">
+            <button
+              type="button"
+              data-testid="delete-btn"
+              (click)="onDelete()"
+              class="post-detail__delete-btn"
+            >
               {{ t('posts.detail.delete') }}
             </button>
           }
