@@ -1,12 +1,6 @@
-import {
-  Injectable,
-  computed,
-  effect,
-  inject,
-  linkedSignal,
-  resource,
-  signal,
-} from '@angular/core';
+import { Injectable, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { of } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { User } from '../../login/domain/login.model';
 import { USER_REPOSITORY } from '../../login/domain/user.repository';
@@ -31,13 +25,16 @@ export class CommentsFacade {
   readonly allComments = signal<Comment[]>([]);
   readonly hasMoreComments = signal(false);
 
-  private readonly commentsPageResource = resource({
+  private readonly commentsPageResource = rxResource<
+    Comment[],
+    { postId: number | null; page: number }
+  >({
     params: () => ({
       postId: this.commentsPostId(),
       page: this.commentsPage(),
     }),
-    loader: ({ params }) => {
-      if (params.postId === null) return Promise.resolve([] as Comment[]);
+    stream: ({ params }) => {
+      if (params.postId === null) return of([] as Comment[]);
       return this.repo.getCommentsPaged(params.postId, params.page, this.COMMENTS_LIMIT);
     },
   });
