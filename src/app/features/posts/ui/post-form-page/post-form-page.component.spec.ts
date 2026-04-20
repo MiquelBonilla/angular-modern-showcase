@@ -8,6 +8,9 @@ import { PostFormPageComponent } from './post-form-page.component';
 import { PostsFacade } from '../../application/posts.facade';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { translocoTestingModule } from '../../../../../test-helpers';
+import { environment } from '../../../../../environments/environment';
+
+const { alice } = environment.mockCredentials;
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -20,7 +23,7 @@ function makeParamMap(params: Record<string, string>) {
 const selectedPost = signal<any>(null);
 const selectedPostLoading = signal(false);
 const selectedPostError = signal<unknown>(undefined);
-const currentUser = signal<any>({ id: 1, name: 'alice', password: '' });
+const currentUser = signal<any>({ id: 1, name: alice.name, password: '' });
 
 const facadeStub = {
   selectedPost,
@@ -66,7 +69,7 @@ describe('PostFormPageComponent', () => {
     selectedPost.set(null);
     selectedPostLoading.set(false);
     selectedPostError.set(undefined);
-    currentUser.set({ id: 1, name: 'alice', password: '' });
+    currentUser.set({ id: 1, name: alice.name, password: '' });
     facadeStub.isOwner.mockReturnValue(true);
     facadeStub.createPost.mockResolvedValue(undefined);
     facadeStub.updatePost.mockResolvedValue(undefined);

@@ -4,6 +4,9 @@ import { signal } from '@angular/core';
 import { LoginPageComponent } from './login-page.component';
 import { LoginFacade } from '../../application/login.facade';
 import { translocoTestingModule } from '../../../../../test-helpers';
+import { environment } from '../../../../../environments/environment';
+
+const { alice } = environment.mockCredentials;
 
 const isLoading = signal(false);
 const error = signal<string | null>(null);
@@ -39,10 +42,7 @@ describe('LoginPageComponent', () => {
   it('should call facade.login on form submit', async () => {
     const fixture = TestBed.createComponent(LoginPageComponent);
     fixture.detectChanges();
-    await fixture.componentInstance.onSubmit({ name: 'alice', password: 'alice123' });
-    expect(facadeStub.login).toHaveBeenCalledWith(
-      { name: 'alice', password: 'alice123' },
-      '/posts',
-    );
+    await fixture.componentInstance.onSubmit(alice);
+    expect(facadeStub.login).toHaveBeenCalledWith(alice, '/posts');
   });
 });
