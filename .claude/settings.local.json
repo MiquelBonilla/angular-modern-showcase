@@ -41,7 +41,14 @@
       "Bash(ls node_modules/@jsverse/transloco/testing*)",
       "Bash(ls node_modules/@jsverse/transloco/lib/testing*)",
       "Bash(npx playwright:*)",
-      "Bash(xargs wc:*)"
+      "Bash(xargs wc:*)",
+      "Bash(ls C:\\\\Proyectos\\\\angular-modern-showcase/*.md)",
+      "Bash(ls C:/Proyectos/angular-modern-showcase/*.md)",
+      "Bash(npx eslint:*)",
+      "Bash(python:*)",
+      "Bash(npx tsc:*)",
+      "Bash(wait)",
+      "Bash(echo \"Exit code: $?\")"
     ]
   }
 }

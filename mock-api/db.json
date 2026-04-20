@@ -524,6 +524,14 @@
       "userId": 1,
       "createdAt": "2026-04-15T11:26:34.086Z",
       "id": "41"
+    },
+    {
+      "title": "Prueba Optimistic updates",
+      "body": "seidhrbgfal<ieurbglñi<sbnrvlunrtg",
+      "tags": [],
+      "userId": 1,
+      "createdAt": "2026-04-17T07:48:48.832Z",
+      "id": "42"
     }
   ],
   "comments": [
