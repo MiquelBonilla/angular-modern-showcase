@@ -119,6 +119,12 @@ _Decisiones revisadas o corregidas manualmente:_
 - El flujo de autenticación con json-server requirió ajuste manual del middleware para manejar correctamente las credenciales sin exponer contraseñas en respuestas.
 - Los tokens DI y el orden de providers en `app.config.ts` fueron revisados manualmente para evitar dependencias circulares.
 
+**Gemini Flash y Gemini 3.1 Pro** — utilizados cuando se alcanzó el límite diario de sesión de Claude Code:
+
+- Búsqueda de información sobre APIs experimentales de Angular 21 (`httpResource`, Signal Forms).
+- Resolución de problemas puntuales de configuración (Playwright web server, commitlint con TypeScript config).
+- Contraste de alternativas en decisiones de arquitectura.
+
 ---
 
 > **Nota sobre autoría del código**
@@ -126,9 +132,3 @@ _Decisiones revisadas o corregidas manualmente:_
 > La estructura del proyecto, el boilerplate y la generación de código repetitivo han sido acelerados mediante IA, centrando el esfuerzo manual en la orquestación de la arquitectura, la lógica de negocio crítica y la resolución de conflictos de hidratación y reactividad. Las correcciones manuales concretas están descritas arriba.
 >
 > El principal cuello de botella durante el desarrollo fue alcanzar el límite de uso por sesión de la suscripción Pro con frecuencia, lo que obligó a alternar con Gemini como alternativa. Con una suscripción Max, que amplía significativamente ese límite, el tiempo total de construcción del proyecto podría haberse reducido entre un 40 y un 50 %, al eliminar las interrupciones de contexto y mantener la continuidad del agente principal.
-
-**Gemini Flash y Gemini 3.1 Pro** — utilizados cuando se alcanzó el límite diario de sesión de Claude Code:
-
-- Búsqueda de información sobre APIs experimentales de Angular 21 (`httpResource`, Signal Forms).
-- Resolución de problemas puntuales de configuración (Playwright web server, commitlint con TypeScript config).
-- Contraste de alternativas en decisiones de arquitectura.
