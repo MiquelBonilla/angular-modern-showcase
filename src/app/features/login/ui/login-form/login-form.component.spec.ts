@@ -2,6 +2,9 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { LoginFormComponent } from './login-form.component';
 import { translocoTestingModule } from '../../../../../test-helpers';
+import { environment } from '../../../../../environments/environment';
+
+const { alice } = environment.mockCredentials;
 
 async function setup() {
   const submitted = vi.fn();
@@ -36,10 +39,10 @@ describe('LoginFormComponent', () => {
     );
     const passInput = document.querySelector<HTMLInputElement>('input[type="password"]');
     if (!nameInput || !passInput) throw new Error('Form inputs not found');
-    await userEvent.type(nameInput, 'alice');
-    await userEvent.type(passInput, 'alice123');
+    await userEvent.type(nameInput, alice.name);
+    await userEvent.type(passInput, alice.password);
     await userEvent.click(screen.getByRole('button', { name: /acceder|login|submit/i }));
-    expect(submitted).toHaveBeenCalledWith({ name: 'alice', password: 'alice123' });
+    expect(submitted).toHaveBeenCalledWith({ name: alice.name, password: alice.password });
   });
 
   it('should disable submit button when isLoading is true', async () => {

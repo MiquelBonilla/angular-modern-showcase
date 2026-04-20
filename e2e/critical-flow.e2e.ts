@@ -1,23 +1,17 @@
 import { test, expect } from '@playwright/test';
+import { environment } from '../src/environments/environment';
 
 /**
  * Critical flow e2e:
  * login → browse posts → create post → view detail → add comment → logout
  *
  * Prerequisites:
- *   - App running on http://localhost:4200 (ng serve)
- *   - Mock API running on http://localhost:3000 (json-server)
- *   - Credentials loaded from .env (copy .env.example → .env)
+ *   - App running on http://localhost:4200 (npm start)
+ *   - Mock API running on http://localhost:3000 (npx json-server mock-api/db.json)
  */
 
-const ALICE = {
-  name: process.env['E2E_ALICE_NAME']!,
-  password: process.env['E2E_ALICE_PASSWORD']!,
-};
-const BRUNO = {
-  name: process.env['E2E_BRUNO_NAME']!,
-  password: process.env['E2E_BRUNO_PASSWORD']!,
-};
+const ALICE = environment.mockCredentials.alice;
+const BRUNO = environment.mockCredentials.bruno;
 
 test.describe('Critical user flow', () => {
   test.beforeEach(async ({ page }) => {

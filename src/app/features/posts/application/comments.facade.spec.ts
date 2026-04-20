@@ -5,6 +5,9 @@ import { COMMENT_REPOSITORY } from '../domain/comment.repository';
 import { USER_REPOSITORY } from '../../login/domain/user.repository';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { Comment } from '../domain/comment.model';
+import { environment } from '../../../../environments/environment';
+
+const { alice } = environment.mockCredentials;
 
 function makeComment(id: number): Comment {
   return { id, postId: 1, userId: 1, body: `body ${id}`, createdAt: '2024-01-01T00:00:00.000Z' };
@@ -20,8 +23,7 @@ describe('CommentsFacade — optimistic updates', () => {
 
   const currentUser = signal<{ id: number; name: string; password: string } | null>({
     id: 1,
-    name: 'alice',
-    password: 'alice123',
+    ...alice,
   });
 
   beforeEach(() => {
